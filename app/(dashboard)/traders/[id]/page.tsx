@@ -12,6 +12,12 @@ import { useDashboardTheme } from "@/context/DashboardThemeContext";
 import { AssetIcon } from "@/components/AssetIcon";
 import TraderPortfolioTab from "@/components/dashboard/TraderPortfolioTab";
 
+/* $15,000,000 → "$15M", $250,000 → "$250k" */
+const compactUsd = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+function fmtCompactUsd(value: number): string {
+ return `$${compactUsd.format(value).replace("K", "k")}`;
+}
+
 /* ══════════════════════════════════════════════════════════════
  TYPES
 ══════════════════════════════════════════════════════════════ */
@@ -44,6 +50,8 @@ interface TraderDetail {
  country_flag_url: string | null;
  badge: "gold" | "silver" | "bronze";
  risk_score: number;
+ profit_share: number;
+ copy_value: string;
  trend_direction: "upward" | "downward";
  trades_count: number;
  avg_trade_time: string;
@@ -429,6 +437,9 @@ export default function TraderDetailPage() {
  { value: trader.copiers, label: "Copiers" },
  { value: trader.followers_count, label: "Followers" },
  { value: trader.trading_days, label: "Trading days" },
+ { value: `${trader.profit_share ?? 15}%`, label: "Profit Share" },
+ { value: fmtCompactUsd(parseFloat(trader.copy_value) || 0), label: "Copy Value" },
+ { value: trader.risk_score, label: "Risk Score" },
  ].map(({ value, label }) => (
  <div key={label}>
  <p className="text-[15px] sm:text-[17px] font-bold text-[#001011] dark:text-white leading-none">
