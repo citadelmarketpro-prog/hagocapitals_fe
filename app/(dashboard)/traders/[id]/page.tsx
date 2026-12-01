@@ -566,7 +566,7 @@ export default function TraderDetailPage() {
  disabled={copyLoading}
  aria-label="Copy Trader"
  title="Copy Trader"
- className={`fixed z-40 bottom-6 sm:bottom-8 right-5 sm:right-8 flex items-center justify-center rounded-full overflow-hidden font-semibold text-sm text-white shadow-lg shadow-black/15 dark:shadow-black/50 ring-1 ring-black/5 dark:ring-white/10 transition-all duration-700 ease-in-out ${
+ className={`fixed z-40 bottom-24 sm:bottom-28 right-5 sm:right-8 flex items-center justify-center rounded-full overflow-hidden font-semibold text-sm text-white shadow-lg shadow-black/15 dark:shadow-black/50 ring-1 ring-black/5 dark:ring-white/10 transition-all duration-700 ease-in-out ${
  scrolled ? "w-[52px] h-[52px] p-0 gap-0" : "gap-2 pl-4 pr-5 py-3.5"
  } ${
  copyLoading
