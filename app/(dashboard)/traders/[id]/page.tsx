@@ -5,6 +5,7 @@ import useSWR from "swr";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { Loader2, Plus, UserPlus } from "lucide-react";
 import DashNav from "@/components/DashNav";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -306,6 +307,10 @@ export default function TraderDetailPage() {
  const [isCopying, setIsCopying] = useState(false);
  const [cancelRequested, setCancelRequested] = useState(false);
  const [copyLoading, setCopyLoading] = useState(false);
+ // Collapses the floating button into a round "+" once the profile header
+ // scrolls out of view (IntersectionObserver on a sentinel below it).
+ const [scrolled, setScrolled] = useState(false);
+ const headerSentinelRef = useRef<HTMLDivElement | null>(null);
 
  const { user } = useAuth();
 
@@ -319,6 +324,17 @@ export default function TraderDetailPage() {
  if (!trader) return;
  setIsCopying(trader.copy_status === "active");
  setCancelRequested(trader.copy_status === "cancel_requested");
+ }, [trader]);
+
+ useEffect(() => {
+ const el = headerSentinelRef.current;
+ if (!el) return;
+ const observer = new IntersectionObserver(
+ ([entry]) => setScrolled(!entry.isIntersecting),
+ { threshold: 0 }
+ );
+ observer.observe(el);
+ return () => observer.disconnect();
  }, [trader]);
 
  const handleCopy = useCallback(async () => {
@@ -389,11 +405,10 @@ export default function TraderDetailPage() {
  {/* ── Trader header ── */}
  <div className="bg-white dark:bg-[#0a0a0a] border border-[#e5e5e5] dark:border-transparent dark:shadow-card-dark px-4 sm:px-6 lg:px-8 pt-6 pb-0">
  {/* Profile row */}
- <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-5">
- {/* Left: avatar (stacked above name/stats/tags) */}
- <div className="flex flex-col items-start gap-4">
- <div className="flex items-start gap-3">
- <div className="relative">
+ <div className="mb-5">
+ {/* Top row: avatar on the left, country flag spaced to the right */}
+ <div className="flex items-start justify-between gap-4 mb-4">
+ <div className="relative shrink-0">
  <TraderAvatar
  avatarUrl={trader.avatar_url}
  initials={trader.initials}
@@ -407,7 +422,7 @@ export default function TraderDetailPage() {
  )}
  </div>
  {trader.country_flag_url && (
- <div className="pt-1">
+ <div className="pt-1 shrink-0">
  {/* eslint-disable-next-line @next/next/no-img-element */}
  <img
  src={trader.country_flag_url}
@@ -464,13 +479,10 @@ export default function TraderDetailPage() {
  ))}
  </div>
  </div>
- </div>
-
- {/* Right: icon + CTA */}
- <div className="flex items-center gap-3 shrink-0 sm:self-start">
- <button className="w-8 h-8 rounded-full flex items-center justify-center text-[#555555] dark:text-white/80 hover:text-[#001011] dark:hover:text-white transition-colors border border-[#e5e5e5] dark:border-transparent dark:shadow-card-dark">
- <CopySettingsIcon />
- </button>
+ {/* Copying status — inline once the user has started; the floating
+ button below handles starting. */}
+ {(isCopying || cancelRequested) && (
+ <div className="flex items-center gap-3 mt-4">
  {cancelRequested ? (
  <span
  className="h-8 flex items-center px-3.5 text-[12px] font-bold gap-2"
@@ -479,7 +491,7 @@ export default function TraderDetailPage() {
  <span className="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" />
  Cancel Requested
  </span>
- ) : isCopying ? (
+ ) : (
  <>
  <span
  className="h-8 flex items-center px-3.5 text-[12px] font-bold text-white gap-2"
@@ -496,18 +508,13 @@ export default function TraderDetailPage() {
  {copyLoading ? "..." : "Cancel"}
  </button>
  </>
- ) : (
- <button
- onClick={handleCopy}
- disabled={copyLoading}
- className="h-8 px-3.5 rounded-full text-[12px] font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
- style={{ backgroundColor: "#06811d" }}
- >
- {copyLoading ? "..." : "Copy Trader"}
- </button>
  )}
  </div>
+ )}
  </div>
+
+ {/* Sentinel for the floating Copy button's scroll-collapse behaviour */}
+ <div ref={headerSentinelRef} aria-hidden className="h-px w-full" />
 
  {/* Tab nav */}
  <div className="flex overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-t border-[#f0f0ec] dark:border-transparent dark:shadow-card-dark -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
@@ -549,6 +556,49 @@ export default function TraderDetailPage() {
  </>
  )}
  </div>
+
+ {/* Floating Copy button — a wide pill at the bottom-right, collapsing
+ into a compact "+" once the header scrolls away. Hidden once the user
+ is already copying (the inline status row covers that). */}
+ {trader && !isCopying && !cancelRequested && (
+ <button
+ onClick={handleCopy}
+ disabled={copyLoading}
+ aria-label="Copy Trader"
+ title="Copy Trader"
+ className={`fixed z-40 bottom-6 sm:bottom-8 right-5 sm:right-8 flex items-center justify-center rounded-full overflow-hidden font-semibold text-sm text-white shadow-lg shadow-black/15 dark:shadow-black/50 ring-1 ring-black/5 dark:ring-white/10 transition-all duration-700 ease-in-out ${
+ scrolled ? "w-[52px] h-[52px] p-0 gap-0" : "gap-2 pl-4 pr-5 py-3.5"
+ } ${
+ copyLoading
+ ? "opacity-60 cursor-not-allowed"
+ : "hover:opacity-90 hover:scale-[1.03] active:scale-95"
+ }`}
+ style={{ backgroundColor: "#06811d" }}
+ >
+ {copyLoading ? (
+ <Loader2 className="w-5 h-5 animate-spin shrink-0" />
+ ) : (
+ <>
+ <span className="relative w-5 h-5 shrink-0 grid place-items-center">
+ <UserPlus
+ className={`w-4 h-4 absolute transition-opacity duration-700 ease-in-out ${scrolled ? "opacity-0" : "opacity-100"}`}
+ />
+ <Plus
+ className={`w-5 h-5 absolute transition-opacity duration-700 ease-in-out ${scrolled ? "opacity-100" : "opacity-0"}`}
+ strokeWidth={2.5}
+ />
+ </span>
+ <span
+ className={`overflow-hidden whitespace-nowrap transition-all duration-700 ease-in-out ${
+ scrolled ? "max-w-0 opacity-0" : "max-w-30 opacity-100"
+ }`}
+ >
+ Copy Trader
+ </span>
+ </>
+ )}
+ </button>
+ )}
  </div>
  );
 }
@@ -1202,26 +1252,6 @@ function ChevronDownIcon() {
  strokeLinejoin="round"
  >
  <polyline points="4,6 8,10 12,6" />
- </svg>
- );
-}
-
-function CopySettingsIcon() {
- return (
- <svg
- width="16"
- height="16"
- viewBox="0 0 24 24"
- fill="none"
- stroke="currentColor"
- strokeWidth="1.8"
- strokeLinecap="round"
- strokeLinejoin="round"
- >
- <circle cx="12" cy="8" r="4" />
- <path d="M6 20v-1a6 6 0 0 1 12 0v1" />
- <circle cx="19" cy="19" r="3" />
- <line x1="19" y1="16" x2="19" y2="16.01" />
  </svg>
  );
 }
