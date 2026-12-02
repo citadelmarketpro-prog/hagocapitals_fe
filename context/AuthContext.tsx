@@ -14,6 +14,7 @@ import { api, ApiError } from "@/lib/api";
 
 export interface AuthUser {
   id: number;
+  account_id: string | null;
   email: string;
   first_name: string;
   last_name: string;

@@ -13,6 +13,7 @@ type EditType = "name" | "bio" | "password" | "payment" | "disable2fa" | null;
 const VALID_TABS: Tab[] = ["profile", "security", "payment"];
 
 interface Settings {
+ account_id: string | null;
  first_name: string;
  last_name: string;
  email: string;
@@ -283,6 +284,7 @@ function SettingsContent() {
  {/* Profile tab */}
  {activeTab === "profile" && (
  <div className="flex flex-col gap-3">
+ <SettingsRow label="Account ID" value={settings.account_id || "—"} />
  <SettingsRow label="Full Name" value={`${settings.first_name} ${settings.last_name}`.trim() || "Not set"} onEdit={() => openEdit("name")} />
  <SettingsRow label="Bio" value={settings.bio || "Not set"} onEdit={() => openEdit("bio")} />
  <SettingsRow label="Email" value={settings.email} />

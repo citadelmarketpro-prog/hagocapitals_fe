@@ -11,12 +11,14 @@ import {
  ShieldCheck,
  Settings,
  Loader2,
+ Hash,
 } from "lucide-react";
 import DashNav from "@/components/DashNav";
 import { api } from "@/lib/api";
 
 interface Profile {
  id: number;
+ account_id: string | null;
  email: string;
  first_name: string;
  last_name: string;
@@ -158,6 +160,7 @@ export default function ProfilePage() {
  <div className="rounded-2xl bg-white dark:bg-[#0a0a0a] border border-[#e5e5e5] dark:border-transparent dark:shadow-card-dark p-6">
  <h2 className="text-[15px] font-bold text-[#001011] dark:text-white mb-4">Account</h2>
  <div className="flex flex-col gap-4">
+ <InfoRow icon={<Hash className="w-4 h-4" />} label="Account ID" value={profile.account_id || "—"} />
  <InfoRow icon={<Calendar className="w-4 h-4" />} label="Member Since" value={new Date(profile.date_joined).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })} />
  <InfoRow icon={<ShieldCheck className="w-4 h-4" />} label="Transfers" value={profile.allow_transfer ? "Enabled" : "Disabled"} />
  </div>
