@@ -8,7 +8,7 @@ import DashNav from "@/components/DashNav";
 import { api, ApiError } from "@/lib/api";
 import { toast } from "sonner";
 import { getAssetMeta } from "@/lib/asset-icons";
-import { ArrowDownUp, Minus, Plus, Users } from "lucide-react";
+import { ArrowDownUp, Users } from "lucide-react";
 import DepositModal from "@/components/dashboard/modals/DepositModal";
 import WithdrawModal from "@/components/dashboard/modals/WithdrawModal";
 import AccountsModal from "@/components/dashboard/modals/AccountsModal";
@@ -404,7 +404,9 @@ function PortfolioCard({ kycStatus }: { kycStatus: string | null }) {
  className="flex flex-col items-center gap-1.5 rounded-[14px] p-3 transition-all hover:-translate-y-0.5 active:scale-95 bg-[#16a34a]"
  >
  <div className="w-7 h-7 rounded-[9px] flex items-center justify-center bg-white/20">
- <Plus className="w-4 h-4 text-white" strokeWidth={2.4} />
+ <svg viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" className="w-3.5 h-3.5">
+ <path d="M7 1v9M3 6l4 4 4-4M1 13h12" />
+ </svg>
  </div>
  <span className="text-[11px] font-bold text-white">Deposit</span>
  </button>
@@ -415,7 +417,9 @@ function PortfolioCard({ kycStatus }: { kycStatus: string | null }) {
  className="flex flex-col items-center gap-1.5 rounded-[14px] p-3 transition-all hover:-translate-y-0.5 active:scale-95 bg-black/[0.04] dark:bg-white/[0.04]"
  >
  <div className="w-7 h-7 rounded-[9px] flex items-center justify-center bg-[rgba(22,163,74,0.12)]">
- <Minus className="w-4 h-4 text-[#16a34a]" strokeWidth={2.4} />
+ <svg viewBox="0 0 14 14" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" className="w-3.5 h-3.5">
+ <path d="M7 13V4M3 8l4-4 4 4M1 1h12" />
+ </svg>
  </div>
  <span className="text-[11px] font-bold text-[#16a34a]">Withdraw</span>
  </button>
