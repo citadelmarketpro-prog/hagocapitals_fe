@@ -8,9 +8,10 @@ import DashNav from "@/components/DashNav";
 import { api, ApiError } from "@/lib/api";
 import { toast } from "sonner";
 import { getAssetMeta } from "@/lib/asset-icons";
-import { ArrowDownUp } from "lucide-react";
+import { ArrowDownUp, Minus, Plus, Users } from "lucide-react";
 import DepositModal from "@/components/dashboard/modals/DepositModal";
 import WithdrawModal from "@/components/dashboard/modals/WithdrawModal";
+import AccountsModal from "@/components/dashboard/modals/AccountsModal";
 import AssetGrowthSection from "@/components/dashboard/AssetGrowthSection";
 import LoyaltyProgramCard from "@/components/dashboard/LoyaltyProgramCard";
 
@@ -269,7 +270,7 @@ function KycBadge({ status }: { status: string | null }) {
 function PortfolioCard({ kycStatus }: { kycStatus: string | null }) {
  const router = useRouter();
  const searchParams = useSearchParams();
- const [modal, setModal] = useState<"none" | "addFunds" | "withdraw" | "transfer">("none");
+ const [modal, setModal] = useState<"none" | "addFunds" | "withdraw" | "transfer" | "accounts">("none");
 
  const { data: stats } = useSWR<DashStats>("/api/dashboard/stats/");
 
@@ -393,8 +394,9 @@ function PortfolioCard({ kycStatus }: { kycStatus: string | null }) {
  )}
  </div>
 
-{/* ── 4-button action grid ── */}
- <div className="grid grid-cols-4 gap-2 px-4 pb-5 pt-4 border-t border-black/[0.06] dark:border-white/[0.06]">
+{/* ── Quick actions: Deposit / Withdraw / Accounts (Accounts opens Transfer,
+ portfolio and Referral shortcuts) ── */}
+ <div className="grid grid-cols-3 gap-2 px-4 pb-5 pt-4 border-t border-black/[0.06] dark:border-white/[0.06]">
 
  {/* Deposit — primary */}
  <button
@@ -402,9 +404,7 @@ function PortfolioCard({ kycStatus }: { kycStatus: string | null }) {
  className="flex flex-col items-center gap-1.5 rounded-[14px] p-3 transition-all hover:-translate-y-0.5 active:scale-95 bg-[#16a34a]"
  >
  <div className="w-7 h-7 rounded-[9px] flex items-center justify-center bg-white/20">
- <svg viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" className="w-3.5 h-3.5">
- <path d="M7 1v9M3 6l4 4 4-4M1 13h12" />
- </svg>
+ <Plus className="w-4 h-4 text-white" strokeWidth={2.4} />
  </div>
  <span className="text-[11px] font-bold text-white">Deposit</span>
  </button>
@@ -415,38 +415,20 @@ function PortfolioCard({ kycStatus }: { kycStatus: string | null }) {
  className="flex flex-col items-center gap-1.5 rounded-[14px] p-3 transition-all hover:-translate-y-0.5 active:scale-95 bg-black/[0.04] dark:bg-white/[0.04]"
  >
  <div className="w-7 h-7 rounded-[9px] flex items-center justify-center bg-[rgba(22,163,74,0.12)]">
- <svg viewBox="0 0 14 14" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" className="w-3.5 h-3.5">
- <path d="M7 13V4M3 8l4-4 4 4M1 1h12" />
- </svg>
+ <Minus className="w-4 h-4 text-[#16a34a]" strokeWidth={2.4} />
  </div>
  <span className="text-[11px] font-bold text-[#16a34a]">Withdraw</span>
  </button>
 
- {/* Transfer */}
+ {/* Accounts */}
  <button
- onClick={() => setModal("transfer")}
+ onClick={() => setModal("accounts")}
  className="flex flex-col items-center gap-1.5 rounded-[14px] p-3 transition-all hover:-translate-y-0.5 active:scale-95 bg-black/[0.04] dark:bg-white/[0.04]"
  >
  <div className="w-7 h-7 rounded-[9px] flex items-center justify-center bg-[rgba(22,163,74,0.12)]">
- <svg viewBox="0 0 14 14" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" className="w-3.5 h-3.5">
- <path d="M1 4h12M9 1l3 3-3 3M13 10H1M5 7l-3 3 3 3" />
- </svg>
+ <Users className="w-4 h-4 text-[#16a34a]" strokeWidth={2.2} />
  </div>
- <span className="text-[11px] font-bold text-[#16a34a]">Transfer</span>
- </button>
-
- {/* History */}
- <button
- onClick={() => router.push("/trade-history")}
- className="flex flex-col items-center gap-1.5 rounded-[14px] p-3 transition-all hover:-translate-y-0.5 active:scale-95 bg-black/[0.04] dark:bg-white/[0.04]"
- >
- <div className="w-7 h-7 rounded-[9px] flex items-center justify-center bg-[rgba(22,163,74,0.12)]">
- <svg viewBox="0 0 14 14" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" className="w-3.5 h-3.5">
- <circle cx="7" cy="7" r="6" />
- <path d="M7 4v3.5L9.5 9" />
- </svg>
- </div>
- <span className="text-[11px] font-bold text-[#16a34a]">History</span>
+ <span className="text-[11px] font-bold text-[#16a34a]">Accounts</span>
  </button>
 
  </div>
@@ -455,6 +437,11 @@ function PortfolioCard({ kycStatus }: { kycStatus: string | null }) {
  <DepositModal isOpen={modal === "addFunds"} onClose={close} />
  <WithdrawModal isOpen={modal === "withdraw"} onClose={close} />
  {modal === "transfer" && <TransferModal onClose={close} />}
+ <AccountsModal
+ isOpen={modal === "accounts"}
+ onClose={() => setModal("none")}
+ onTransfer={() => setModal("transfer")}
+ />
  </>
  );
 }

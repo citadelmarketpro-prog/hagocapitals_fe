@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import useSWR from "swr";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Plus, UserPlus } from "lucide-react";
 import DashNav from "@/components/DashNav";
@@ -302,7 +302,12 @@ export default function TraderDetailPage() {
  const params = useParams();
  const id = params?.id as string;
 
- const [activeTab, setActiveTab] = useState<Tab>("overview");
+ // ?tab=portfolio (e.g. from the dashboard Accounts popup) opens that tab directly.
+ const searchParams = useSearchParams();
+ const tabParam = searchParams?.get("tab");
+ const [activeTab, setActiveTab] = useState<Tab>(
+ tabParam === "portfolio" || tabParam === "history" || tabParam === "copiers" ? tabParam : "overview"
+ );
  const [timeFilter, setTimeFilter] = useState<string>("Week");
  const [isCopying, setIsCopying] = useState(false);
  const [cancelRequested, setCancelRequested] = useState(false);
