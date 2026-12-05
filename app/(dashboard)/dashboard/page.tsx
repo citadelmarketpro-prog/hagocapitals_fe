@@ -514,7 +514,9 @@ function TransferModal({ onClose }: { onClose: () => void }) {
  const [success, setSuccess] = useState(false);
  const [postResult, setPostResult] = useState<{ balance: number; profit: number } | null>(null);
 
- const { data: transferInfo, isLoading: loading } = useSWR<{ balance: number; profit: number }>("/api/transfer/info/");
+ const { data: transferInfo, isLoading: loading } = useSWR<{ balance: number; profit: number; can_transfer?: boolean }>("/api/transfer/info/");
+ // Admin hasn't enabled transfers for this user (User.allow_transfer).
+ const transferBlocked = transferInfo?.can_transfer === false;
  const balance = postResult?.balance ?? transferInfo?.balance ?? 0;
  const profit = postResult?.profit ?? transferInfo?.profit ?? 0;
 
@@ -525,6 +527,10 @@ function TransferModal({ onClose }: { onClose: () => void }) {
  const canSubmit = parseFloat(amount) > 0 && parseFloat(amount) <= fromValue && !submitting;
 
  async function handleTransfer() {
+ if (transferBlocked) {
+ toast.error("You do not have this option yet. You have not reached the minimum threshold.");
+ return;
+ }
  if (!canSubmit) return;
  setSubmitting(true);
  try {
@@ -643,9 +649,9 @@ function TransferModal({ onClose }: { onClose: () => void }) {
  {/* Submit */}
  <button
  onClick={handleTransfer}
- disabled={!canSubmit}
+ disabled={!canSubmit && !transferBlocked}
  className={`w-full h-11 rounded-full text-[13px] font-bold text-white bg-[#16a34a] transition-opacity ${
- canSubmit
+ canSubmit || transferBlocked
  ? "hover:opacity-90 cursor-pointer"
  : "opacity-40 cursor-not-allowed"
  }`}
