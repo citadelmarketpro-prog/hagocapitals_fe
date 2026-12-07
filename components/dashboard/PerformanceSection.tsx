@@ -11,7 +11,7 @@ import { useDashboardTheme } from "@/context/DashboardThemeContext";
  CopyTrade records (see core.views.PerformanceView).
 ════════════════════════════════════════════════════════════════ */
 
-type Period = "week" | "month" | "year";
+type Period = "all" | "week" | "month" | "year";
 
 interface RadarMetrics {
   win_rate: number;
@@ -25,6 +25,8 @@ interface PerformanceResponse {
   success: boolean;
   daily_pnl: Record<string, number>;
   summary: {
+    total_trades: number;
+    trading_days: number;
     total_closed_trades: number;
     wins: number;
     losses: number;
@@ -68,11 +70,11 @@ function performanceKey(year: number, month: number, period: Period) {
   return `/api/dashboard/performance/?year=${year}&month=${month}&period=${period}`;
 }
 
-/* ── Net P&L summary bar (this month) ─────────────────────────── */
+/* ── Net P&L summary bar (all time) ───────────────────────────── */
 
 export function NetPnlBar() {
   const { year, month } = currentMonth();
-  const { data } = useSWR<PerformanceResponse>(performanceKey(year, month, "month"));
+  const { data } = useSWR<PerformanceResponse>(performanceKey(year, month, "all"));
 
   const ok = data?.success;
   const summary = ok ? data.summary : null;
@@ -80,7 +82,7 @@ export function NetPnlBar() {
   const avgWin = ok ? data.radar.you.avg_win : 0;
   const avgLoss = ok ? data.radar.you.avg_loss : 0;
   const profitFactor = ok ? data.radar.you.profit_factor : 0;
-  const tradingDays = ok ? Object.keys(data.daily_pnl).length : 0;
+  const tradingDays = summary?.trading_days ?? 0;
   const winTotal = avgWin + Math.abs(avgLoss);
   const winShare = winTotal > 0 ? (avgWin / winTotal) * 100 : 50;
 
@@ -118,7 +120,7 @@ export function NetPnlBar() {
         </Stat>
 
         <Stat label="TOTAL TRADES" className="sm:pl-2">
-          <p className="text-xl sm:text-2xl font-bold text-[#001011] dark:text-white">{summary?.total_closed_trades ?? 0}</p>
+          <p className="text-xl sm:text-2xl font-bold text-[#001011] dark:text-white">{summary?.total_trades ?? 0}</p>
           <p className={`text-[10px] ${LABEL_COLOR}`}>{tradingDays} trading {tradingDays === 1 ? "day" : "days"}</p>
         </Stat>
       </div>
@@ -166,7 +168,7 @@ function formatRaw(key: keyof RadarMetrics, v: number): string {
 
 export function MyPerformancePanel() {
   const { year, month } = currentMonth();
-  const [period, setPeriod] = useState<Period>("month");
+  const [period, setPeriod] = useState<Period>("all");
   const { theme } = useDashboardTheme();
   const isDark = theme === "dark";
   const { data } = useSWR<PerformanceResponse>(performanceKey(year, month, period));
@@ -177,14 +179,14 @@ export function MyPerformancePanel() {
   const radarData = radar ? buildRadarData(radar.you, radar.average_trader) : [];
 
   const periodLabel =
-    period === "week" ? "THIS WEEK" : period === "year" ? `THIS YEAR ${year}` : `THIS MONTH ${MONTH_NAMES[month - 1].toUpperCase()} ${year}`;
+    period === "all" ? "ALL TIME" : period === "week" ? "THIS WEEK" : period === "year" ? `THIS YEAR ${year}` : `THIS MONTH ${MONTH_NAMES[month - 1].toUpperCase()} ${year}`;
 
   return (
     <div className={`${CARD} p-4 sm:p-5`}>
       <div className="flex items-center justify-between mb-4">
         <h3 className={`text-xs font-semibold tracking-wide ${LABEL_COLOR}`}>MY PERFORMANCE</h3>
         <div className="flex rounded-lg overflow-hidden border border-black/[0.08] dark:border-white/10 text-xs">
-          {(["week", "month", "year"] as Period[]).map((p) => (
+          {(["all", "week", "month", "year"] as Period[]).map((p) => (
             <button
               key={p}
               onClick={() => setPeriod(p)}
@@ -261,7 +263,7 @@ function formatUSD(n: number): string {
 
 export function StatsOverview() {
   const { year, month } = currentMonth();
-  const [period, setPeriod] = useState<Period>("month");
+  const [period, setPeriod] = useState<Period>("all");
   const { theme } = useDashboardTheme();
   const isDark = theme === "dark";
   const { data } = useSWR<PerformanceResponse>(performanceKey(year, month, period));
@@ -273,7 +275,7 @@ export function StatsOverview() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h2 className="text-[16px] font-bold text-[#001011] dark:text-white">Stats</h2>
         <div className="flex rounded-lg overflow-hidden border border-black/[0.08] dark:border-white/10 text-xs">
-          {(["week", "month", "year"] as Period[]).map((p) => (
+          {(["all", "week", "month", "year"] as Period[]).map((p) => (
             <button
               key={p}
               onClick={() => setPeriod(p)}

@@ -108,7 +108,7 @@ export default function DashboardPage() {
  </div>
 
  {/* ── Tabs: Overview / Stats ── */}
- <div className="flex items-center gap-1 border-b border-black/[0.08] dark:border-white/10 overflow-x-auto">
+ <div className="flex items-center gap-1 border-b border-black/[0.08] dark:border-white/10 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
  {([
  ["overview", "Overview", LayoutGrid],
  ["stats", "Stats", ChartLine],
@@ -116,7 +116,7 @@ export default function DashboardPage() {
  <button
  key={id}
  onClick={() => setTab(id)}
- className={`flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
+ className={`flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
  tab === id
  ? "border-[#16a34a] text-[#16a34a]"
  : "border-transparent text-[#888888] dark:text-white/55 hover:text-[#001011] dark:hover:text-white"
