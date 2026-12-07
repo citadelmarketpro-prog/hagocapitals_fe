@@ -154,14 +154,14 @@ export default function DashboardPage() {
  </div>
  )}
 
- {/* ── Stats tab: Net P&L, velixsync-style stats, Portfolio Breakdown, My Performance ── */}
+ {/* ── Stats tab: Portfolio Breakdown, Net P&L, velixsync-style stats, My Performance ── */}
  {tab === "stats" && (
  <div className="flex flex-col gap-4">
+ <BreakdownCard />
  <NetPnlBar />
  <div className="flex flex-col lg:grid lg:grid-cols-[1fr_330px] gap-4">
  <StatsOverview />
  <div className="flex flex-col gap-4">
- <BreakdownCard />
  <MyPerformancePanel />
  </div>
  </div>
