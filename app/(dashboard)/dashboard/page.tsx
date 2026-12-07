@@ -8,12 +8,13 @@ import DashNav from "@/components/DashNav";
 import { api, ApiError } from "@/lib/api";
 import { toast } from "sonner";
 import { getAssetMeta } from "@/lib/asset-icons";
-import { ArrowDownUp, Users } from "lucide-react";
+import { ArrowDownUp, ChartLine, LayoutGrid, Users } from "lucide-react";
 import DepositModal from "@/components/dashboard/modals/DepositModal";
 import WithdrawModal from "@/components/dashboard/modals/WithdrawModal";
 import AccountsModal from "@/components/dashboard/modals/AccountsModal";
 import AssetGrowthSection from "@/components/dashboard/AssetGrowthSection";
 import LoyaltyProgramCard from "@/components/dashboard/LoyaltyProgramCard";
+import { NetPnlBar, MyPerformancePanel, StatsOverview } from "@/components/dashboard/PerformanceSection";
 
 /* ════════════════════════════════════════════════════════════════
  TYPES
@@ -86,6 +87,7 @@ export default function DashboardPage() {
 
  const firstName = profile?.first_name || "Trader";
  const kycStatus = profile?.kyc_status ?? null; // null = still loading
+ const [tab, setTab] = useState<"overview" | "stats">("overview");
 
  return (
  <div
@@ -105,7 +107,29 @@ export default function DashboardPage() {
  </p>
  </div>
 
- {/* ── Main grid ── */}
+ {/* ── Tabs: Overview / Stats ── */}
+ <div className="flex items-center gap-1 border-b border-black/[0.08] dark:border-white/10 overflow-x-auto">
+ {([
+ ["overview", "Overview", LayoutGrid],
+ ["stats", "Stats", ChartLine],
+ ] as const).map(([id, label, Icon]) => (
+ <button
+ key={id}
+ onClick={() => setTab(id)}
+ className={`flex items-center gap-1.5 px-3 sm:px-4 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
+ tab === id
+ ? "border-[#16a34a] text-[#16a34a]"
+ : "border-transparent text-[#888888] dark:text-white/55 hover:text-[#001011] dark:hover:text-white"
+ }`}
+ >
+ <Icon className="w-4 h-4" />
+ {label}
+ </button>
+ ))}
+ </div>
+
+ {/* ── Overview tab: balance card + the rest of the dashboard ── */}
+ {tab === "overview" && (
  <div className="flex flex-col lg:grid lg:grid-cols-[1fr_330px] gap-4">
  {/* 1 — Portfolio (+ target bar directly under it) */}
  <div className="flex flex-col gap-4">
@@ -118,7 +142,6 @@ export default function DashboardPage() {
  <div className="contents lg:flex lg:flex-col lg:gap-4 lg:row-span-2">
  <LoyaltyProgramCard />
  <LiveTradingCard />
- <BreakdownCard />
  <div className="order-[5] lg:order-none">
  <FollowingCard copying={copying} loading={loadingTrades} />
  </div>
@@ -129,6 +152,21 @@ export default function DashboardPage() {
  <CopiedTradesCard trades={trades} loading={loadingTrades} />
  </div>
  </div>
+ )}
+
+ {/* ── Stats tab: Net P&L, velixsync-style stats, Portfolio Breakdown, My Performance ── */}
+ {tab === "stats" && (
+ <div className="flex flex-col gap-4">
+ <NetPnlBar />
+ <div className="flex flex-col lg:grid lg:grid-cols-[1fr_330px] gap-4">
+ <StatsOverview />
+ <div className="flex flex-col gap-4">
+ <BreakdownCard />
+ <MyPerformancePanel />
+ </div>
+ </div>
+ </div>
+ )}
 
  </div>
  </main>
