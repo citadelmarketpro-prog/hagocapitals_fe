@@ -221,7 +221,7 @@ export default function Hero() {
               <StatCard
                 tint="green"
                 icon={<PeopleIcon />}
-                value="1.2M+"
+                value="24M+"
                 label={t("statUsersLabel")}
                 caption={t("statUsersCaption")}
                 decoration={<PeopleDecoration />}
@@ -231,7 +231,7 @@ export default function Hero() {
               <StatCard
                 tint="blue"
                 icon={<BarChartUpIcon />}
-                value="90K+"
+                value="1.5M"
                 label={t("statTradersLabel")}
                 caption={t("statTradersCaption")}
                 decoration={<BarChartDecoration />}
@@ -241,7 +241,7 @@ export default function Hero() {
               <StatCard
                 tint="amber"
                 icon={<GlobeIcon />}
-                value="150+"
+                value="500+"
                 label={t("statMarketsLabel")}
                 caption={t("statMarketsCaption")}
                 decoration={<GlobeDecoration />}

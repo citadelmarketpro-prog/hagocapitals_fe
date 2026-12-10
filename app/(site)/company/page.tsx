@@ -41,7 +41,7 @@ export default async function CompanyPage() {
     { value: String(yearsInOperation()), label: t("stat1Label") },
     { value: "118+", label: t("stat2Label") },
     { value: "10M+", label: t("stat3Label") },
-    { value: "1.2M+", label: t("stat4Label") },
+    { value: "24M+", label: t("stat4Label") },
   ];
   const VALUES = [
     { title: t("value1Title"), body: t("value1Body") },
