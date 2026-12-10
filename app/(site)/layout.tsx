@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from "next";
 import MotionProvider from "@/components/MotionProvider";
+import SiteScrollReveal from "@/components/SiteScrollReveal";
 
 export const metadata: Metadata = {
   openGraph: {
@@ -29,6 +30,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           pieces (.btn-fx-*, .hero-badge) still read, in case dark mode
           was toggled on the dashboard earlier in the session. */}
       <div className="site-light-scope">{children}</div>
+      <SiteScrollReveal />
     </MotionProvider>
   );
 }
