@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Stagger, StaggerItem, FadeUp, FadeIn } from "@/components/ScrollReveal";
 import { companyYearParams } from "@/lib/company";
+import { BarChart3, Clock3, Globe2, ShieldCheck, ShieldHalf, Users, UsersRound } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────────
    Integrations badge — rotates through one broker/platform name at
@@ -58,7 +59,7 @@ export default function Hero() {
           HERO SECTION
       ════════════════════════════════════════════════════════ */}
       <section
-        className="relative w-full overflow-hidden min-h-[640px] sm:min-h-[760px] lg:min-h-[820px]"
+        className="relative w-full overflow-hidden flex flex-col min-h-[640px] sm:min-h-[760px] lg:min-h-[790px]"
         style={{ background: "var(--site-black-gradient)" }}
       >
 
@@ -102,7 +103,7 @@ export default function Hero() {
         </div>
 
         {/* ── Hero content ── */}
-        <div className="relative z-10 max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 pt-[86px] sm:pt-[98px] lg:pt-24 pb-8 sm:pb-12 lg:pb-20">
+        <div className="relative z-10 w-full max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-12 pt-[86px] sm:pt-[98px] lg:pt-14 pb-8 sm:pb-12 lg:pb-8">
           <div className="flex flex-col">
 
             {/* Text column */}
@@ -113,7 +114,7 @@ export default function Hero() {
             >
 
               {/* Integrates-with badge */}
-              <StaggerItem distance={16} className="mb-3 sm:mb-6 lg:mb-8 w-full flex justify-start px-0">
+              <StaggerItem distance={16} className="mb-3 sm:mb-6 lg:mb-6 w-full flex justify-start px-0">
                 <IntegrationsBadge />
               </StaggerItem>
 
@@ -189,7 +190,7 @@ export default function Hero() {
           </div>
 
           {/* Feature row */}
-          <FadeUp delay={0.2} distance={18} className="w-full mt-7 sm:mt-12 lg:mt-16">
+          <FadeUp delay={0.2} distance={18} className="w-full mt-7 sm:mt-12 lg:mt-8">
             <div className="grid grid-cols-3 gap-3 sm:gap-8 lg:gap-16 max-w-[340px] sm:max-w-[680px] lg:max-w-[980px] mx-auto">
               <FeatureItem
                 icon={<RepeatIcon />}
@@ -209,6 +210,9 @@ export default function Hero() {
             </div>
           </FadeUp>
         </div>
+
+        {/* ── Moving trust strip along the bottom edge of the hero ── */}
+        <HeroMarquee />
       </section>
 
       {/* ════════════════════════════════════════════════════════
@@ -263,6 +267,53 @@ export default function Hero() {
 }
 
 /* ── Sub-components ─────────────────────────────────────────── */
+
+/* Continuous trust strip: icon + bold stat + muted caption, separated by
+   thin dividers. The list is rendered twice so the CSS marquee loops
+   seamlessly; the second copy is hidden from screen readers. */
+function HeroMarquee() {
+  const t = useTranslations("heroMarquee");
+  const yp = companyYearParams();
+  const items = [
+    { Icon: ShieldCheck, title: t("regTitle"), sub: t("regSub") },
+    { Icon: Users, title: t("usersTitle"), sub: t("usersSub") },
+    { Icon: Clock3, title: t("sinceTitle", yp), sub: t("sinceSub", yp) },
+    { Icon: BarChart3, title: t("tradersTitle"), sub: t("tradersSub") },
+    { Icon: Globe2, title: t("marketsTitle"), sub: t("marketsSub") },
+    { Icon: UsersRound, title: t("leadersTitle"), sub: t("leadersSub") },
+    { Icon: ShieldHalf, title: t("guardTitle"), sub: t("guardSub") },
+  ];
+  // Colours are inline on purpose so the strip never depends on
+  // generated utility classes for its look.
+  return (
+    <div
+      className="relative z-10 mt-auto w-full overflow-hidden"
+      style={{
+        background: "linear-gradient(90deg, rgba(120,120,110,0.28) 0%, rgba(90,95,90,0.22) 50%, rgba(120,120,110,0.28) 100%)",
+        borderTop: "1px solid rgba(255,255,255,0.22)",
+        borderBottom: "1px solid rgba(255,255,255,0.22)",
+        backdropFilter: "blur(10px)",
+        WebkitBackdropFilter: "blur(10px)",
+      }}
+      aria-label={t("label")}
+    >
+      <div className="flex w-max animate-marquee" style={{ paddingTop: 18, paddingBottom: 18 }}>
+        {[...items, ...items].map(({ Icon, title, sub }, k) => (
+          <div
+            key={k}
+            aria-hidden={k >= items.length}
+            className="flex items-center gap-3 sm:gap-4 px-8 sm:px-12 whitespace-nowrap"
+            style={{ borderRight: "1px solid rgba(255,255,255,0.2)" }}
+          >
+            <Icon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0" strokeWidth={1.5} style={{ color: "#5fd17a" }} />
+            <span className="text-[17px] sm:text-[20px] font-bold" style={{ color: "#efe9d6" }}>{title}</span>
+            <span className="text-[17px] sm:text-[20px]" style={{ color: "rgba(239,233,214,0.62)" }}>{sub}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const STAT_TINTS = {
   green: {

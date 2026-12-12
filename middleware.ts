@@ -17,6 +17,7 @@ const PUBLIC_SITE = [
   "/eula",
   "/leader",
   "/leader-guide",
+  "/markets",
   "/press",
   "/privacy-policy",
   "/risk-disclaimer",

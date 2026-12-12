@@ -353,6 +353,13 @@
     "secNumber": "SEC broj: 0002090792"
   },
   "nav": {
+    "markets": "Tržišta",
+    "marketStocks": "Dionice",
+    "marketCrypto": "Kripto",
+    "marketEtfs": "ETF-ovi",
+    "marketIndices": "Indeksi",
+    "marketCommodities": "Roba",
+    "marketCurrencies": "Valute",
     "aboutUs": "O nama",
     "leader": "Vođa",
     "userGuide": "Korisnički vodič",

@@ -353,6 +353,13 @@
     "secNumber": "SEC Numarası: 0002090792"
   },
   "nav": {
+    "markets": "Piyasalar",
+    "marketStocks": "Hisse Senetleri",
+    "marketCrypto": "Kripto",
+    "marketEtfs": "ETF'ler",
+    "marketIndices": "Endeksler",
+    "marketCommodities": "Emtialar",
+    "marketCurrencies": "Dövizler",
     "aboutUs": "Hakkımızda",
     "leader": "Lider",
     "userGuide": "Kullanım Kılavuzu",

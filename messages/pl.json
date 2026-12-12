@@ -353,6 +353,13 @@
     "secNumber": "Numer SEC: 0002090792"
   },
   "nav": {
+    "markets": "Rynki",
+    "marketStocks": "Akcje",
+    "marketCrypto": "Krypto",
+    "marketEtfs": "ETF-y",
+    "marketIndices": "Indeksy",
+    "marketCommodities": "Surowce",
+    "marketCurrencies": "Waluty",
     "aboutUs": "O nas",
     "leader": "Lider",
     "userGuide": "Przewodnik użytkownika",

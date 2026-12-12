@@ -353,6 +353,13 @@
     "secNumber": "Număr SEC: 0002090792"
   },
   "nav": {
+    "markets": "Piețe",
+    "marketStocks": "Acțiuni",
+    "marketCrypto": "Cripto",
+    "marketEtfs": "ETF-uri",
+    "marketIndices": "Indici",
+    "marketCommodities": "Mărfuri",
+    "marketCurrencies": "Valute",
     "aboutUs": "Despre noi",
     "leader": "Lider",
     "userGuide": "Ghid utilizator",

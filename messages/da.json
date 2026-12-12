@@ -353,6 +353,13 @@
     "secNumber": "SEC-nummer: 0002090792"
   },
   "nav": {
+    "markets": "Markeder",
+    "marketStocks": "Aktier",
+    "marketCrypto": "Krypto",
+    "marketEtfs": "ETF'er",
+    "marketIndices": "Indeks",
+    "marketCommodities": "Råvarer",
+    "marketCurrencies": "Valutaer",
     "aboutUs": "Om os",
     "leader": "Leder",
     "userGuide": "Brugervejledning",

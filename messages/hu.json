@@ -353,6 +353,13 @@
     "secNumber": "SEC-szám: 0002090792"
   },
   "nav": {
+    "markets": "Piacok",
+    "marketStocks": "Részvények",
+    "marketCrypto": "Kripto",
+    "marketEtfs": "ETF-ek",
+    "marketIndices": "Indexek",
+    "marketCommodities": "Nyersanyagok",
+    "marketCurrencies": "Devizák",
     "aboutUs": "Rólunk",
     "leader": "Vezető",
     "userGuide": "Felhasználói útmutató",

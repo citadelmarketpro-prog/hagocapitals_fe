@@ -353,6 +353,13 @@
     "secNumber": "Αριθμός SEC: 0002090792"
   },
   "nav": {
+    "markets": "Αγορές",
+    "marketStocks": "Μετοχές",
+    "marketCrypto": "Κρυπτονομίσματα",
+    "marketEtfs": "ETF",
+    "marketIndices": "Δείκτες",
+    "marketCommodities": "Εμπορεύματα",
+    "marketCurrencies": "Νομίσματα",
     "aboutUs": "Σχετικά με εμάς",
     "leader": "Ηγέτης",
     "userGuide": "Οδηγός χρήστη",

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { m, AnimatePresence } from "framer-motion";
 import { MotionButton, ICON_BTN_TAP, ICON_BTN_SPRING } from "@/components/ScrollReveal";
 import LangSwitcher from "@/components/LangSwitcher";
+import { MarketsDropdown, MarketsAccordion } from "@/components/MarketsMenu";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -58,7 +59,8 @@ export default function Navbar({ transparent = false }: NavbarProps) {
         </Link>
 
         {/* ── Desktop nav links — absolutely centered ── */}
-        <nav className="hidden lg:flex items-center gap-10 absolute left-1/2 -translate-x-1/2">
+        <nav className="hidden xl:flex items-center gap-7 2xl:gap-10 absolute left-1/2 -translate-x-1/2">
+          <MarketsDropdown />
           <Link
             href="/company"
             className="text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
@@ -114,7 +116,7 @@ export default function Navbar({ transparent = false }: NavbarProps) {
             onClick={() => setMobileOpen(!mobileOpen)}
             whileTap={ICON_BTN_TAP}
             transition={ICON_BTN_SPRING}
-            className={`lg:hidden flex items-center justify-center w-9 h-9 transition-colors duration-300 ${
+            className={`xl:hidden flex items-center justify-center w-9 h-9 transition-colors duration-300 lg:text-[#001011] ${
               isOverlay ? "text-white" : "text-[#001011]"
             }`}
             aria-label="Toggle menu"
@@ -143,9 +145,10 @@ export default function Navbar({ transparent = false }: NavbarProps) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="lg:hidden overflow-hidden bg-white border-t border-[#e5e5e5]"
+            className="xl:hidden overflow-hidden bg-white border-t border-[#e5e5e5]"
           >
             <div className="px-6 py-5 flex flex-col gap-1">
+              <MarketsAccordion onNavigate={() => setMobileOpen(false)} />
               <Link
                 href="/company"
                 onClick={() => setMobileOpen(false)}

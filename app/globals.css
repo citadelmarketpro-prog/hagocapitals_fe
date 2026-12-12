@@ -205,7 +205,10 @@
 
 html {
   scroll-behavior: smooth;
+  /* `clip` (not `hidden`) on BOTH html and body: hidden on both turns
+     body into a second scroll container, which shows a double scrollbar. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -215,6 +218,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overflow-x: clip;
   width: 100%;
 }
 

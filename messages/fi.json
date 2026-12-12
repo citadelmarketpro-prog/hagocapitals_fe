@@ -353,6 +353,13 @@
     "secNumber": "SEC-numero: 0002090792"
   },
   "nav": {
+    "markets": "Markkinat",
+    "marketStocks": "Osakkeet",
+    "marketCrypto": "Krypto",
+    "marketEtfs": "ETF:t",
+    "marketIndices": "Indeksit",
+    "marketCommodities": "Raaka-aineet",
+    "marketCurrencies": "Valuutat",
     "aboutUs": "Tietoa meistä",
     "leader": "Johtaja",
     "userGuide": "Käyttöopas",

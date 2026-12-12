@@ -353,6 +353,13 @@
     "secNumber": "SEC-nummer: 0002090792"
   },
   "nav": {
+    "markets": "Markten",
+    "marketStocks": "Aandelen",
+    "marketCrypto": "Crypto",
+    "marketEtfs": "ETF's",
+    "marketIndices": "Indices",
+    "marketCommodities": "Grondstoffen",
+    "marketCurrencies": "Valuta",
     "aboutUs": "Over ons",
     "leader": "Leider",
     "userGuide": "Gebruikersgids",

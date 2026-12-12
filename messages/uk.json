@@ -353,6 +353,13 @@
     "secNumber": "Номер SEC: 0002090792"
   },
   "nav": {
+    "markets": "Ринки",
+    "marketStocks": "Акції",
+    "marketCrypto": "Криптовалюти",
+    "marketEtfs": "ETF",
+    "marketIndices": "Індекси",
+    "marketCommodities": "Сировина",
+    "marketCurrencies": "Валюти",
     "aboutUs": "Про нас",
     "leader": "Лідер",
     "userGuide": "Посібник користувача",

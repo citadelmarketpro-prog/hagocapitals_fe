@@ -36,6 +36,7 @@ export const metadata: Metadata = {
 
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import HomeMarkets from "@/components/HomeMarkets";
 import HowItWorks from "@/components/HowItWorks";
 import YouShouldKnow from "@/components/YouShouldKnow";
 import TradersSection, { type Trader } from "@/components/TradersSection";
@@ -66,6 +67,7 @@ export default async function Home() {
     <main>
       <Navbar transparent />
       <Hero />
+      <HomeMarkets />
       <HowItWorks />
       <YouShouldKnow />
       <TradersSection traders={traders} />
