@@ -1,13 +1,13 @@
 ﻿import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Copy Trading",
+  title: "CopyTrader™",
   description:
-    "Discover how HagosCapital copy trading works. Follow expert traders, copy their positions in real time, and grow your portfolio without years of experience.",
+    "CopyTrader™ by HagosCapital: find top Leaders, copy their trades automatically in real time and stay in full control of your money.",
   openGraph: {
-    title: "Copy Trading | HagosCapital",
+    title: "CopyTrader™ | HagosCapital",
     description:
-      "Follow expert traders and copy their positions in real time. Grow your portfolio without years of experience.",
+      "Find top Leaders and copy their trades automatically in real time, with full control over your money.",
     url: "https://hagoscapital.com/copy-trading",
     images: [
       {
@@ -20,9 +20,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Copy Trading | HagosCapital",
+    title: "CopyTrader™ | HagosCapital",
     description:
-      "Follow expert traders and copy their positions in real time. Grow your portfolio without years of experience.",
+      "Find top Leaders and copy their trades automatically in real time, with full control over your money.",
     images: ["/opengraph-image.png"],
   },
 };
@@ -30,122 +30,345 @@ export const metadata: Metadata = {
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import {
+  ArrowRight, CheckCircle2, Layers, PauseCircle, Search, ShieldCheck, SlidersHorizontal, TrendingUp, UsersRound, Zap,
+} from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import ReadyToInvest from "@/components/ReadyToInvest";
-import { FadeUp } from "@/components/ScrollReveal";
+import { FadeUp, SlideIn, Stagger, StaggerItem } from "@/components/ScrollReveal";
+import WhyFAQ from "@/components/why/WhyFAQ";
 
-export default async function CopyTradingPage() {
-  const t = await getTranslations("copyTradingPage");
+/* Shared bits of the site's style system (matches /smart-portfolio) */
+const WRAP = "max-w-[1180px] mx-auto px-6 lg:px-10";
+const H2 = "text-[30px] sm:text-[38px] lg:text-[46px] leading-[1.1] font-normal text-[#001011]";
+const BODY = "text-[15px] lg:text-[17px] leading-[1.8] text-[#444444]";
+const PILL = "btn-fx btn-fx-primary inline-flex items-center gap-2 h-[52px] px-9 rounded-full text-[15px] font-bold";
+const TEXT_LINK = "font-semibold text-[#06811d] underline decoration-[#06811d]/40 underline-offset-4 hover:decoration-[#06811d] transition-colors";
+
+function Heading({ light, bold, className = "" }: { light: string; bold: string; className?: string }) {
+  return (
+    <h2 className={`${H2} ${className}`}>
+      {light} <strong className="font-bold">{bold}</strong>
+    </h2>
+  );
+}
+
+function RiskBars({ level }: { level: number }) {
+  return (
+    <span className="flex gap-[3px]" aria-hidden>
+      {Array.from({ length: 7 }, (_, i) => (
+        <span
+          key={i}
+          className={`w-[5px] h-3.5 rounded-sm ${i < level ? (level <= 3 ? "bg-[#06811d]" : level <= 5 ? "bg-[#e0a800]" : "bg-[#d9534f]") : "bg-[#e3ebe7]"}`}
+        />
+      ))}
+    </span>
+  );
+}
+
+export default async function CopyTraderPage() {
+  const t = await getTranslations("copyTraderPage");
+
+  const STEPS = [
+    { Icon: Search, title: t("how1Title"), body: t("how1Body") },
+    { Icon: SlidersHorizontal, title: t("how2Title"), body: t("how2Body") },
+    { Icon: Zap, title: t("how3Title"), body: t("how3Body") },
+  ];
+
+  const LEADERS = [
+    { img: "/images/traders/trader_marketmaven.jpg", name: "MarketMaven", style: t("leader1Style"), ret: "+31.4%", risk: 4, investors: "2,814" },
+    { img: "/images/traders/trader_cryptowulf.jpg", name: "CryptoWulf", style: t("leader2Style"), ret: "+48.9%", risk: 6, investors: "1,906" },
+    { img: "/images/traders/trader_lextrader.jpg", name: "LexTrader", style: t("leader3Style"), ret: "+18.2%", risk: 3, investors: "3,452" },
+    { img: "/images/traders/trader_ropmi.jpg", name: "Ropmi", style: t("leader4Style"), ret: "+22.7%", risk: 3, investors: "1,288" },
+  ];
+
   const FEATURES = [
-    { title: t("feature1Title"), body: t("feature1Body") },
-    { title: t("feature2Title"), body: t("feature2Body") },
-    { title: t("feature3Title"), body: t("feature3Body") },
-    { title: t("feature4Title"), body: t("feature4Body") },
-    { title: t("feature5Title"), body: t("feature5Body") },
-    { title: t("feature6Title"), body: t("feature6Body") },
+    { Icon: Zap,         bg: "#eaf5f0", fg: "#06811d", title: t("feat1Title"), body: t("feat1Body") },
+    { Icon: Layers,      bg: "#001011", fg: "#ffffff", title: t("feat2Title"), body: t("feat2Body") },
+    { Icon: ShieldCheck, bg: "#fbd96b", fg: "#001011", title: t("feat3Title"), body: t("feat3Body") },
+    { Icon: UsersRound,  bg: "#06811d", fg: "#ffffff", title: t("feat4Title"), body: t("feat4Body") },
   ];
-  const HOW_IT_WORKS = [
-    { num: "01", title: t("step1Title"), body: t("step1Body") },
-    { num: "02", title: t("step2Title"), body: t("step2Body") },
-    { num: "03", title: t("step3Title"), body: t("step3Body") },
-  ];
+
+  const FIND_POINTS = [t("find1"), t("find2"), t("find3"), t("find4")];
+  const CONTROL_POINTS = [t("control1"), t("control2"), t("control3")];
+  const FAQ = [1, 2, 3, 4, 5].map((n) => ({ q: t(`faq${n}Q`), a: t(`faq${n}A`) }));
+  const START = [t("start1"), t("start2"), t("start3")];
+
   return (
     <>
       <Navbar />
 
-      {/* Hero */}
+      {/* ── 1. Hero ─────────────────────────────────────────── */}
       <section className="relative w-full overflow-hidden bg-white">
-        <FadeUp>
         <div className="absolute inset-0 pointer-events-none">
-          <Image src="/images/hero-bg.png" alt="" fill className="object-cover" style={{ opacity: 0.4 }} priority />
-          <Image src="/images/hero-bg.png" alt="" fill className="object-cover hidden" style={{ mixBlendMode: "screen", opacity: 0.13 }} />
+          <Image src="/images/hero-bg.png" alt="" fill className="object-cover" style={{ opacity: 0.35 }} priority />
         </div>
-        <div className="relative z-10 flex flex-col items-center text-center px-6 pt-20 lg:pt-[120px] pb-20 lg:pb-[120px]">
-          <h1 className="font-bold leading-[1.08] text-[#001011] text-[42px] sm:text-[58px] lg:text-[76px] max-w-4xl">
-            {t("heroTitleLine1")}
-            <br />
-            <span className="text-[#06811d]">{t("heroTitleLine2")}</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-[14px] lg:text-[15px] leading-[1.8] text-[#444444]">
-            {t("heroSubtitle")}
-          </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <Link href="/sign-up" className="inline-flex items-center gap-2 h-[50px] px-10 rounded-full text-[14px] font-bold hover:opacity-90 transition-opacity" style={{ backgroundColor: "#06811d", color: "#ffffff" }}>
-              {t("heroCtaPrimary")}
-              <Arrow />
-            </Link>
-            <Link href="/sign-up" className="inline-flex items-center gap-2 h-[50px] px-8 rounded-full text-[14px] font-semibold border border-[#d0d0d0] text-[#001011] hover:opacity-80 transition-opacity">
-              {t("heroCtaSecondary")}
-            </Link>
-          </div>
-        </div>
-      </FadeUp>
-        </section>
+        <div className={`${WRAP} relative grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center pt-14 lg:pt-20 pb-16 lg:pb-24`}>
+          <FadeUp>
+            <nav aria-label="Breadcrumb" className="text-[14px] text-[#555555]">
+              <Link href="/" className="hover:text-[#06811d] transition-colors">{t("crumbHome")}</Link>
+              <span className="mx-2 text-[#b5b5b5]">/</span>
+              <span>{t("crumbWhy")}</span>
+              <span className="mx-2 text-[#b5b5b5]">/</span>
+              <span className="text-[#001011] font-medium">{t("crumbCurrent")}</span>
+            </nav>
+            <h1 className="mt-6 text-[44px] sm:text-[58px] lg:text-[68px] leading-[1.04] font-normal text-[#001011]">
+              {t("heroTitleA")} <strong className="font-bold text-[#06811d]">{t("heroTitleB")}</strong>
+              <br />
+              <strong className="font-bold">{t("heroTitleC")}</strong>
+            </h1>
+            <p className="mt-6 max-w-[540px] text-[17px] lg:text-[20px] leading-[1.6] text-[#333333]">{t("heroSubtitle")}</p>
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <Link href="/sign-up" className={PILL}>
+                {t("heroCta")} <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="#how-it-works" className={TEXT_LINK}>{t("heroSecondary")}</Link>
+            </div>
+          </FadeUp>
 
-      {/* How it works */}
+          <SlideIn dir="right" className="relative">
+            <div className="relative aspect-[4/3.4] rounded-[28px] overflow-hidden shadow-[0_40px_80px_-40px_rgba(0,16,17,0.45)]">
+              <Image src="/images/business-hero.jpg" alt={t("heroImageAlt")} fill className="object-cover" sizes="(min-width:1024px) 560px, 100vw" priority />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#001011]/30 via-transparent to-transparent" />
+            </div>
+            {/* floating Leader card */}
+            <div className="hidden sm:flex absolute -left-6 top-10 items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-4 py-3 shadow-lg border border-[#e5e5e5]">
+              <span className="relative w-10 h-10 rounded-full overflow-hidden">
+                <Image src="/images/traders/trader_marketmaven.jpg" alt="" fill className="object-cover" sizes="40px" />
+              </span>
+              <span>
+                <span className="block text-[13px] font-semibold text-[#001011]">MarketMaven</span>
+                <span className="block text-[12px] font-bold text-[#06811d]">+31.4% <span className="font-normal text-[#777777]">{t("heroChip12m")}</span></span>
+              </span>
+            </div>
+            <div className="hidden sm:flex absolute -right-4 top-1/2 items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-4 py-3 shadow-lg border border-[#e5e5e5]">
+              <span className="w-9 h-9 rounded-xl bg-[#001011] text-white flex items-center justify-center"><Zap className="w-5 h-5" /></span>
+              <span className="text-[13px] font-semibold text-[#001011]">{t("heroChip2")}</span>
+            </div>
+            <div className="hidden sm:flex absolute left-8 -bottom-5 items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-4 py-3 shadow-lg border border-[#e5e5e5]">
+              <span className="w-9 h-9 rounded-xl bg-[#fbd96b] text-[#001011] flex items-center justify-center"><PauseCircle className="w-5 h-5" /></span>
+              <span className="text-[13px] font-semibold text-[#001011]">{t("heroChip3")}</span>
+            </div>
+          </SlideIn>
+        </div>
+      </section>
+
+      {/* ── 2. What is CopyTrader ──────────────────────────── */}
       <section className="w-full bg-[#eaf5f0] border-y border-[#cfe8dd]">
-        <FadeUp>
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-[72px] py-16 lg:py-24">
-          <h2 className="text-center text-[28px] lg:text-[40px] font-bold text-[#001011] mb-14">
-            {t("howItWorksHeading")}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            {HOW_IT_WORKS.map((s) => (
-              <div key={s.num} className="relative rounded-2xl border border-[#e5e5e5] bg-white p-8 flex flex-col gap-4 overflow-hidden">
-                <span className="absolute top-4 right-5 text-[64px] font-black leading-none text-[#f0f0ea] select-none pointer-events-none">{s.num}</span>
-                <div className="w-10 h-10 rounded-full border border-[#06811d] bg-[#06811d]/15 flex items-center justify-center">
-                  <span className="text-[#06811d] text-[13px] font-bold">{s.num}</span>
-                </div>
-                <h3 className="text-[15px] font-bold text-[#001011]">{s.title}</h3>
-                <p className="text-[13px] leading-[1.75] text-[#555555]">{s.body}</p>
-              </div>
-            ))}
-          </div>
+        <div className={`${WRAP} py-16 lg:py-24 text-center`}>
+          <FadeUp>
+            <Heading light={t("whatTitleA")} bold={t("whatTitleB")} />
+            <p className={`${BODY} mt-6 max-w-[920px] mx-auto`}>{t("whatBody")}</p>
+          </FadeUp>
         </div>
-      </FadeUp>
-        </section>
+      </section>
 
-      {/* Features grid */}
+      {/* ── 3. How it works ─────────────────────────────────── */}
+      <section id="how-it-works" className="w-full bg-white scroll-mt-24">
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <FadeUp className="text-center">
+            <Heading light={t("howTitleA")} bold={t("howTitleB")} />
+            <p className={`${BODY} mt-4`}>{t("howSub")}</p>
+          </FadeUp>
+          <Stagger className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {STEPS.map(({ Icon, title, body }, i) => (
+              <StaggerItem key={title} className="h-full">
+                <div className="h-full rounded-[22px] border border-[#e5e5e5] bg-white p-7 lg:p-8 shadow-[0_10px_30px_-22px_rgba(0,16,17,0.35)]">
+                  <div className="flex items-center justify-between">
+                    <span className="w-12 h-12 rounded-2xl bg-[#eaf5f0] text-[#06811d] flex items-center justify-center"><Icon className="w-6 h-6" /></span>
+                    <span className="text-[40px] font-bold leading-none text-[#eef3f1]">0{i + 1}</span>
+                  </div>
+                  <h3 className="mt-6 text-[20px] lg:text-[22px] font-bold text-[#001011]">{title}</h3>
+                  <p className="mt-3 text-[14.5px] lg:text-[15px] leading-[1.75] text-[#555555]">{body}</p>
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* ── 4. Find the right Leaders (image left) ─────────── */}
+      <section className="w-full bg-[#f6f9f7]">
+        <div className={`${WRAP} py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-16 items-center`}>
+          <SlideIn dir="left" className="relative px-4 sm:px-8 pb-8">
+            <div className="relative aspect-[16/11] rounded-[24px] overflow-hidden">
+              <Image src="/images/stock-work.jpg" alt={t("findImageAlt")} fill className="object-cover" sizes="(min-width:1024px) 540px, 100vw" />
+            </div>
+            {/* mock Leader stats card */}
+            <div className="absolute right-0 -bottom-2 w-[250px] rounded-2xl bg-white border border-[#e5e5e5] p-4 shadow-[0_24px_50px_-24px_rgba(0,16,17,0.5)]">
+              <div className="flex items-center gap-3">
+                <span className="relative w-10 h-10 rounded-full overflow-hidden">
+                  <Image src="/images/traders/trader_lextrader.jpg" alt="" fill className="object-cover" sizes="40px" />
+                </span>
+                <div>
+                  <p className="text-[14px] font-bold text-[#001011]">LexTrader</p>
+                  <p className="text-[11px] text-[#777777]">{t("leader3Style")}</p>
+                </div>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-[#777777]">
+                <div className="rounded-lg bg-[#f4f8f6] px-2.5 py-2">{t("statReturn")}<p className="text-[15px] font-bold text-[#06811d]">+18.2%</p></div>
+                <div className="rounded-lg bg-[#f4f8f6] px-2.5 py-2">{t("statDrawdown")}<p className="text-[15px] font-bold text-[#001011]">-6.1%</p></div>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-[11px] text-[#777777]">
+                {t("statRisk")} <RiskBars level={3} />
+              </div>
+            </div>
+          </SlideIn>
+          <FadeUp>
+            <Heading light={t("findTitleA")} bold={t("findTitleB")} />
+            <p className={`${BODY} mt-5`}>{t("findBody")}</p>
+            <ul className="mt-6 space-y-3">
+              {FIND_POINTS.map((p) => (
+                <li key={p} className="flex items-start gap-3 text-[15px] lg:text-[16px] text-[#333333]">
+                  <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0 text-[#06811d]" /> {p}
+                </li>
+              ))}
+            </ul>
+          </FadeUp>
+        </div>
+      </section>
+
+      {/* ── 5. You're in control (image right) ─────────────── */}
       <section className="w-full bg-white">
-        <FadeUp>
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-[72px] py-16 lg:py-24">
-          <h2 className="text-[28px] lg:text-[40px] font-bold text-[#001011] mb-12">
-            {t("featuresHeading")}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 divide-y divide-x-0 sm:divide-x divide-[#e5e5e5] border border-[#e5e5e5] rounded-2xl overflow-hidden">
-            {FEATURES.map((f, i) => (
-              <div key={i} className={`p-7 lg:p-8 flex flex-col gap-3 bg-white ${i < 3 ? "sm:border-b border-[#e5e5e5]" : ""}`}>
-                <div className="w-8 h-8 flex items-center justify-center">
-                  <CheckCircle />
-                </div>
-                <h3 className="text-[15px] font-bold text-[#001011]">{f.title}</h3>
-                <p className="text-[13px] leading-[1.75] text-[#555555]">{f.body}</p>
-              </div>
-            ))}
-          </div>
+        <div className={`${WRAP} py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center`}>
+          <FadeUp className="order-2 lg:order-1">
+            <Heading light={t("controlTitleA")} bold={t("controlTitleB")} />
+            <p className={`${BODY} mt-5`}>{t("controlBody")}</p>
+            <ul className="mt-6 space-y-3">
+              {CONTROL_POINTS.map((p) => (
+                <li key={p} className="flex items-start gap-3 text-[15px] lg:text-[16px] text-[#333333]">
+                  <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0 text-[#06811d]" /> {p}
+                </li>
+              ))}
+            </ul>
+          </FadeUp>
+          <SlideIn dir="right" className="order-1 lg:order-2">
+            <div className="relative aspect-[16/11] rounded-[24px] overflow-hidden bg-[#e9ece9]">
+              <Image src="/images/happy-business.jpg" alt={t("controlImageAlt")} fill className="object-cover" sizes="(min-width:1024px) 540px, 100vw" />
+            </div>
+          </SlideIn>
         </div>
-      </FadeUp>
-        </section>
+      </section>
 
-      <ReadyToInvest />
+      {/* ── 6. Popular Leaders ──────────────────────────────── */}
+      <section className="w-full bg-[#eaf5f0] border-y border-[#cfe8dd]">
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <FadeUp className="text-center">
+            <Heading light={t("leadersTitleA")} bold={t("leadersTitleB")} />
+            <p className={`${BODY} mt-4 max-w-[760px] mx-auto`}>{t("leadersSub")}</p>
+          </FadeUp>
+          <Stagger className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {LEADERS.map((l) => (
+              <StaggerItem key={l.name} className="h-full">
+                <div className="h-full rounded-[20px] bg-white border border-[#dfeee7] p-6 flex flex-col">
+                  <div className="flex items-center gap-3">
+                    <span className="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-[#eaf5f0]">
+                      <Image src={l.img} alt="" fill className="object-cover" sizes="48px" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[16px] font-bold text-[#001011] truncate">{l.name}</p>
+                      <p className="text-[12px] text-[#777777] truncate">{l.style}</p>
+                    </div>
+                  </div>
+                  <div className="mt-6 flex items-end justify-between">
+                    <div>
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-[#888888]">{t("statReturn")}</p>
+                      <p className="mt-1 text-[26px] font-bold text-[#06811d] tabular-nums flex items-center gap-1">
+                        <TrendingUp className="w-5 h-5" /> {l.ret}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-[#888888]">{t("statRisk")}</p>
+                      <div className="mt-2"><RiskBars level={l.risk} /></div>
+                    </div>
+                  </div>
+                  <p className="mt-5 text-[13px] text-[#555555] flex-1">
+                    <span className="font-semibold text-[#001011]">{l.investors}</span> {t("investorsLabel")}
+                  </p>
+                  <Link href="/sign-up" className="mt-5 inline-flex items-center justify-center gap-2 h-[42px] rounded-full border border-[#001011] text-[13px] font-bold text-[#001011] hover:bg-[#001011] hover:text-white transition-colors">
+                    {t("leaderCta")} <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <p className="mt-8 text-center text-[13px] text-[#777777]">{t("leadersDisclaimer")}</p>
+        </div>
+      </section>
+
+      {/* ── 7. Why CopyTrader (2×2 icon features) ──────────── */}
+      <section className="w-full bg-white">
+        <div className={`${WRAP} py-16 lg:py-24`}>
+          <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-14">
+            {FEATURES.map(({ Icon, bg, fg, title, body }) => (
+              <StaggerItem key={title} className="text-center max-w-[460px] mx-auto">
+                <span className="mx-auto w-[104px] h-[104px] rounded-full flex items-center justify-center" style={{ backgroundColor: bg, color: fg }}>
+                  <Icon className="w-11 h-11" strokeWidth={1.8} />
+                </span>
+                <h3 className="mt-6 text-[24px] lg:text-[28px] font-semibold text-[#001011]">{title}</h3>
+                <p className="mt-3 text-[15px] lg:text-[16px] leading-[1.8] text-[#555555]">{body}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* ── 8. Become a Leader cross-link ───────────────────── */}
+      <section className="w-full bg-[#f6f9f7] border-t border-[#e5e5e5]">
+        <div className={`${WRAP} py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center`}>
+          <SlideIn dir="left">
+            <div className="relative aspect-[16/11] rounded-[24px] overflow-hidden bg-[#e9ece9]">
+              <Image src="/images/pro_woman_1.jpg" alt={t("proImageAlt")} fill className="object-cover object-[center_30%]" sizes="(min-width:1024px) 540px, 100vw" />
+            </div>
+          </SlideIn>
+          <FadeUp>
+            <Heading light={t("proTitleA")} bold={t("proTitleB")} />
+            <p className={`${BODY} mt-5`}>
+              {t("proBody")} <Link href="/pro-investor" className={TEXT_LINK}>{t("proLink")}</Link>
+            </p>
+          </FadeUp>
+        </div>
+      </section>
+
+      {/* ── 9. FAQ ──────────────────────────────────────────── */}
+      <section className="w-full bg-white">
+        <div className="max-w-[880px] mx-auto px-6 lg:px-10 py-16 lg:py-24">
+          <FadeUp className="text-center mb-10 lg:mb-12">
+            <Heading light={t("faqTitleA")} bold={t("faqTitleB")} />
+          </FadeUp>
+          <WhyFAQ items={FAQ} />
+          <p className="mt-8 text-center text-[12.5px] leading-[1.7] text-[#777777]">{t("riskNote")}</p>
+        </div>
+      </section>
+
+      {/* ── 10. Start copying ───────────────────────────────── */}
+      <section className="w-full bg-[#001011] text-white">
+        <div className={`${WRAP} py-16 lg:py-24 text-center`}>
+          <FadeUp>
+            <h2 className="text-[30px] sm:text-[38px] lg:text-[46px] leading-[1.1] font-normal">
+              {t("startTitleA")} <strong className="font-bold text-[#5fd17a]">{t("startTitleB")}</strong>
+            </h2>
+            <p className="mt-4 text-[15px] lg:text-[17px] text-white/75">{t("startSub")}</p>
+          </FadeUp>
+          <Stagger className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10">
+            {START.map((s, i) => (
+              <StaggerItem key={s} className="flex flex-col items-center">
+                <span className="w-12 h-12 rounded-full border border-white/25 flex items-center justify-center text-[16px] font-bold text-[#5fd17a]">
+                  {i + 1}
+                </span>
+                <p className="mt-4 max-w-[280px] text-[16px] lg:text-[18px] leading-[1.6] text-white/90">{s}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <FadeUp className="mt-12">
+            <Link href="/sign-up" className={PILL}>
+              {t("startCta")} <ArrowRight className="w-4 h-4" />
+            </Link>
+          </FadeUp>
+        </div>
+      </section>
+
       <Footer />
     </>
-  );
-}
-
-function Arrow() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="2" y1="7" x2="12" y2="7" /><polyline points="8,3 12,7 8,11" />
-    </svg>
-  );
-}
-function CheckCircle() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-      <circle cx="14" cy="14" r="13" stroke="#06811d" strokeWidth="1.5" />
-      <polyline points="8,14 12,18 20,10" stroke="#06811d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

@@ -20,6 +20,7 @@ const PUBLIC_SITE = [
   "/markets",
   "/press",
   "/privacy-policy",
+  "/pro-investor",
   "/risk-disclaimer",
   "/smart-portfolio",
   "/terms",

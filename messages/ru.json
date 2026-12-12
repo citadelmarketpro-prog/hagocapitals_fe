@@ -353,6 +353,10 @@
     "secNumber": "Номер SEC: 0002090792"
   },
   "nav": {
+    "whyUs": "Почему HagosCapital",
+    "whyTrader": "CopyTrader™",
+    "whySmartPortfolios": "Smart-портфели",
+    "whyProInvestor": "Pro-инвестор",
     "markets": "Рынки",
     "marketStocks": "Акции",
     "marketCrypto": "Криптовалюты",

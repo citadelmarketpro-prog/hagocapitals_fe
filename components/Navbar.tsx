@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { m, AnimatePresence } from "framer-motion";
 import { MotionButton, ICON_BTN_TAP, ICON_BTN_SPRING } from "@/components/ScrollReveal";
 import LangSwitcher from "@/components/LangSwitcher";
-import { MarketsDropdown, MarketsAccordion } from "@/components/MarketsMenu";
+import { MarketsDropdown, MarketsAccordion, WhyDropdown, WhyAccordion } from "@/components/MarketsMenu";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+// useLayoutEffect on the client (measure before paint), useEffect during SSR.
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface NavbarProps {
   /** Mobile/tablet bar (logo + hamburger) starts transparent over a dark
@@ -31,6 +34,27 @@ export default function Navbar({ transparent = false }: NavbarProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [transparent]);
 
+  /* The desktop links only show when they genuinely fit between the logo
+     and the action buttons. Long translations (or narrow xl screens) fall
+     back to the hamburger instead of overlapping the buttons. */
+  const [compact, setCompact] = useState(false);
+  const logoRef = useRef<HTMLAnchorElement>(null);
+  const linksRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
+
+  useIsoLayoutEffect(() => {
+    const measure = () => {
+      const links = linksRef.current, logo = logoRef.current, actions = actionsRef.current;
+      if (!links || !logo || !actions || links.offsetParent === null) return; // hidden below xl
+      const room = actions.getBoundingClientRect().left - logo.getBoundingClientRect().right;
+      setCompact(links.scrollWidth + 48 > room);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    [linksRef.current, actionsRef.current, document.documentElement].forEach((el) => el && ro.observe(el));
+    return () => ro.disconnect();
+  }, []);
+
   const isOverlay = transparent && !scrolled && !mobileOpen;
 
   return (
@@ -42,10 +66,10 @@ export default function Navbar({ transparent = false }: NavbarProps) {
         isOverlay ? "bg-transparent border-transparent" : "bg-white border-b border-[#e5e5e5]"
       }`}
     >
-      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-[80px] h-[70px] lg:h-[80px] flex items-center justify-between">
+      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-[80px] h-[70px] lg:h-[80px] xl:px-12 min-[1680px]:px-[80px] flex items-center justify-between">
 
         {/* ── Logo ── */}
-        <Link href="/" className="flex items-center shrink-0">
+        <Link ref={logoRef} href="/" className="flex items-center shrink-0">
           <Image
             src="/logos/logo_wordmark.png"
             alt="HagosCapital"
@@ -58,37 +82,43 @@ export default function Navbar({ transparent = false }: NavbarProps) {
           />
         </Link>
 
-        {/* ── Desktop nav links — absolutely centered ── */}
-        <nav className="hidden xl:flex items-center gap-7 2xl:gap-10 absolute left-1/2 -translate-x-1/2">
+        {/* ── Desktop nav links — centered in the space between logo and actions ── */}
+        <nav
+          aria-hidden={compact || undefined}
+          className={`hidden xl:flex flex-1 min-w-0 justify-center ${compact ? "invisible pointer-events-none" : ""}`}
+        >
+          <div ref={linksRef} className="flex w-max shrink-0 items-center gap-5 2xl:gap-8">
+          <WhyDropdown />
           <MarketsDropdown />
           <Link
             href="/company"
-            className="text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
+            className="text-[14px] 2xl:text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
           >
             {t("aboutUs")}
           </Link>
           <Link
             href="/leader"
-            className="text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
+            className="text-[14px] 2xl:text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
           >
             {t("leader")}
           </Link>
           <Link
             href="/user-guide"
-            className="text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
+            className="text-[14px] 2xl:text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
           >
             {t("userGuide")}
           </Link>
           <Link
             href="/contact-us"
-            className="text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
+            className="text-[14px] 2xl:text-[15px] font-medium text-[#444444] hover:text-[#001011] transition-colors whitespace-nowrap"
           >
             {t("contactUs")}
           </Link>
+          </div>
         </nav>
 
         {/* ── Right side actions ── */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div ref={actionsRef} className="flex items-center gap-2.5 shrink-0">
 
           {/* Language switcher — always visible in the top bar so its
               dropdown never has to fight the mobile drawer's overflow-hidden
@@ -116,7 +146,7 @@ export default function Navbar({ transparent = false }: NavbarProps) {
             onClick={() => setMobileOpen(!mobileOpen)}
             whileTap={ICON_BTN_TAP}
             transition={ICON_BTN_SPRING}
-            className={`xl:hidden flex items-center justify-center w-9 h-9 transition-colors duration-300 lg:text-[#001011] ${
+            className={`${compact ? "" : "xl:hidden"} flex items-center justify-center w-9 h-9 transition-colors duration-300 lg:text-[#001011] ${
               isOverlay ? "text-white" : "text-[#001011]"
             }`}
             aria-label="Toggle menu"
@@ -145,9 +175,10 @@ export default function Navbar({ transparent = false }: NavbarProps) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: EASE }}
-            className="xl:hidden overflow-hidden bg-white border-t border-[#e5e5e5]"
+            className={`${compact ? "" : "xl:hidden"} overflow-hidden bg-white border-t border-[#e5e5e5]`}
           >
             <div className="px-6 py-5 flex flex-col gap-1">
+              <WhyAccordion onNavigate={() => setMobileOpen(false)} />
               <MarketsAccordion onNavigate={() => setMobileOpen(false)} />
               <Link
                 href="/company"
