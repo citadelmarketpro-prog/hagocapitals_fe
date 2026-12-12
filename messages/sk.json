@@ -220,7 +220,7 @@
     "heading": "Vaše otázky, zodpovedané",
     "subtitle": "Máte otázky týkajúce sa toho, ako funguje copy trading? Zostavili sme odpovede na najčastejšie otázky.",
     "q1Question": "Potrebujem skúsenosti s obchodovaním?",
-    "q1Answer": "Nie, copy trading je navrhnutý pre všetky úrovne skúseností. Jednoducho vyberiete tradera, ktorého chcete sledovať, a HagosCapital automaticky zrkadlí jeho obchody na vašom účte — žiadne predchádzajúce znalosti trhu nie sú potrebné.",
+    "q1Answer": "Nie, copy trading je navrhnutý pre všetky úrovne skúseností. Jednoducho vyberiete tradera, ktorého chcete sledovať, a HagosCapital automaticky kopíruje jeho obchody na váš účet — žiadne predchádzajúce znalosti trhu nie sú potrebné.",
     "q2Question": "Môžem kedykoľvek prestať kopírovať?",
     "q2Answer": "Áno. Kopírovanie akéhokoľvek tradera môžete okamžite pozastaviť alebo zastaviť z vášho dashboardu. Otvorené pozície môžete podľa vlastného uváženia ponechať, upraviť alebo zatvoriť.",
     "q3Question": "Sú moje peniaze v bezpečí?",
@@ -231,7 +231,7 @@
   "whatYouCanCopy": {
     "heading": "Čo môžete kopírovať",
     "item1Title": "Akcie a ETF",
-    "item1Desc": "Celé akciové objednávky alebo zlomkové alokácie, okamžité zrkadlenie vstupu/výstupu, cenovo založené T/P a S/L.",
+    "item1Desc": "Celé akciové objednávky alebo zlomkové alokácie, okamžité kopírovanie vstupu/výstupu, cenovo založené T/P a S/L.",
     "item2Title": "Jednonohé opcie (Call a Put)",
     "item2Desc": "Replikujte obchod po obchode: ticker, realizačná cena, expirácia, prémia, množstvo a časová pečiatka.",
     "item3Title": "Viacnohé opčné stratégie",

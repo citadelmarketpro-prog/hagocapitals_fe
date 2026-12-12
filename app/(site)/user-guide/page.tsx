@@ -134,7 +134,7 @@ export default function UserGuidePage() {
                   <BodyText>Key advantages of the Demo account include:</BodyText>
                   <BulletList
                     items={[
-                      "A fully realistic trading experience that mirrors a real Live account in every way",
+                      "A fully realistic trading experience that matches a real Live account in every way",
                       "Live market rates that accurately reflect current market conditions at all times",
                       "Flexible and comprehensive Stop Out levels that you can set according to your preferred risk tolerance",
                     ]}

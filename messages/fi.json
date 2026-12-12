@@ -220,7 +220,7 @@
     "heading": "Kysymyksesi, vastattuna",
     "subtitle": "Onko sinulla kysymyksiä siitä, miten kopiokauppa toimii? Olemme koonneet vastaukset yleisimpiin kysymyksiin.",
     "q1Question": "Tarvitsenko kaupankäyntikokemusta?",
-    "q1Answer": "Ei, kopiokauppa on suunniteltu kaikille kokemustasoille. Valitset vain seurattavan kauppiaan, ja HagosCapital peilaa automaattisesti hänen kauppansa tilillesi — aiempaa markkinatuntemusta ei vaadita.",
+    "q1Answer": "Ei, kopiokauppa on suunniteltu kaikille kokemustasoille. Valitset vain seurattavan kauppiaan, ja HagosCapital kopioi automaattisesti hänen kauppansa tilillesi — aiempaa markkinatuntemusta ei vaadita.",
     "q2Question": "Voinko lopettaa kopioinnin milloin tahansa?",
     "q2Answer": "Kyllä. Voit keskeyttää tai lopettaa minkä tahansa kauppiaan kopioinnin välittömästi hallintapaneelistasi. Avoimet positiot voidaan säilyttää, muuttaa tai sulkea oman harkintasi mukaan.",
     "q3Question": "Onko rahani turvassa?",
@@ -231,7 +231,7 @@
   "whatYouCanCopy": {
     "heading": "Mitä voit kopioida",
     "item1Title": "Osakkeet ja ETF:t",
-    "item1Desc": "Kokonaiset osaketoimeksiannot tai murto-osa-allokoinnit, välitön sisään-/ulostulon peilaus, hintaperusteinen T/P ja S/L.",
+    "item1Desc": "Kokonaiset osaketoimeksiannot tai murto-osa-allokoinnit, välitön sisään-/ulostulon kopiointi, hintaperusteinen T/P ja S/L.",
     "item2Title": "Yksijalkaiset optiot (Callit ja Putit)",
     "item2Desc": "Toista kauppa kaupalta: ticker, toteutushinta, erääntyminen, preemio, määrä ja aikaleima.",
     "item3Title": "Monijalkaiset optiostrategiat",

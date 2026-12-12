@@ -220,7 +220,7 @@
     "heading": "Twoje pytania, odpowiedzi",
     "subtitle": "Masz pytania dotyczące działania kopiowania transakcji? Zebraliśmy odpowiedzi na najczęściej zadawane pytania.",
     "q1Question": "Czy potrzebuję doświadczenia w handlu?",
-    "q1Answer": "Nie, kopiowanie transakcji jest zaprojektowane dla wszystkich poziomów doświadczenia. Po prostu wybierz tradera do śledzenia, a HagosCapital automatycznie odwzorowuje jego transakcje na Twoim koncie — nie jest wymagana wcześniejsza wiedza rynkowa.",
+    "q1Answer": "Nie, kopiowanie transakcji jest zaprojektowane dla wszystkich poziomów doświadczenia. Po prostu wybierz tradera do śledzenia, a HagosCapital automatycznie kopiuje jego transakcje na Twoje konto — nie jest wymagana wcześniejsza wiedza rynkowa.",
     "q2Question": "Czy mogę przerwać kopiowanie w dowolnym momencie?",
     "q2Answer": "Tak. Możesz wstrzymać lub zatrzymać kopiowanie dowolnego tradera natychmiast z poziomu panelu. Otwarte pozycje możesz zachować, zmodyfikować lub zamknąć według własnego uznania.",
     "q3Question": "Czy moje pieniądze są bezpieczne?",
@@ -231,7 +231,7 @@
   "whatYouCanCopy": {
     "heading": "Co możesz kopiować",
     "item1Title": "Akcje i ETF-y",
-    "item1Desc": "Zlecenia na pełne akcje lub alokacje ułamkowe, natychmiastowe odwzorowanie wejścia/wyjścia, T/P i S/L oparte na cenie.",
+    "item1Desc": "Zlecenia na pełne akcje lub alokacje ułamkowe, natychmiastowe kopiowanie wejścia/wyjścia, T/P i S/L oparte na cenie.",
     "item2Title": "Opcje jednonogie (Calle i Put)",
     "item2Desc": "Odwzoruj transakcję po transakcji: ticker, cenę wykonania, termin wygaśnięcia, premię, ilość i znacznik czasu.",
     "item3Title": "Wieloelementowe strategie opcyjne",

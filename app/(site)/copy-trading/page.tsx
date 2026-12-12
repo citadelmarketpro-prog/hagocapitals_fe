@@ -3,11 +3,11 @@
 export const metadata: Metadata = {
   title: "Copy Trading",
   description:
-    "Discover how HagosCapital copy trading works. Follow expert traders, mirror their positions in real time, and grow your portfolio without years of experience.",
+    "Discover how HagosCapital copy trading works. Follow expert traders, copy their positions in real time, and grow your portfolio without years of experience.",
   openGraph: {
     title: "Copy Trading | HagosCapital",
     description:
-      "Follow expert traders and mirror their positions in real time. Grow your portfolio without years of experience.",
+      "Follow expert traders and copy their positions in real time. Grow your portfolio without years of experience.",
     url: "https://hagoscapital.com/copy-trading",
     images: [
       {
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Copy Trading | HagosCapital",
     description:
-      "Follow expert traders and mirror their positions in real time. Grow your portfolio without years of experience.",
+      "Follow expert traders and copy their positions in real time. Grow your portfolio without years of experience.",
     images: ["/opengraph-image.png"],
   },
 };

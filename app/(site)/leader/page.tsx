@@ -26,7 +26,7 @@ const LEADER_TABS = [
     id: "broadcast",
     label: "Broadcast",
     heading: "Share your trading signals in real time and let investors copy your moves automatically.",
-    body: "When you execute a trade, HagosCapital broadcasts your signal to every investor copying you. Your strategies are mirrored proportionally to their capital, so they benefit directly from your expertise.",
+    body: "When you execute a trade, HagosCapital broadcasts your signal to every investor copying you. Your strategies are copied proportionally to their capital, so they benefit directly from your expertise.",
   },
 ];
 

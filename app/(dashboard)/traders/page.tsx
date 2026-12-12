@@ -51,12 +51,12 @@ const FAQS = [
  {
  question: "What is Copy Trading?",
  answer:
- "Copy trading is an investment method that allows individuals to automatically copy the trades of professional or experienced traders. Instead of making trading decisions yourself, you select a trader to follow, and your account mirrors their positions in real time.",
+ "Copy trading is an investment method that allows individuals to automatically copy the trades of professional or experienced traders. Instead of making trading decisions yourself, you select a trader to follow, and your account copies their positions in real time.",
  },
  {
  question: "How do I copy an Expert?",
  answer:
- "Simply browse through our top traders, review their performance metrics, and click the ‘Copy Trader’ button on their profile. Your account will then mirror their trades automatically.",
+ "Simply browse through our top traders, review their performance metrics, and click the ‘Copy Trader’ button on their profile. Your account will then copy their trades automatically.",
  },
  {
  question: "How can I stop copying an Expert?",
@@ -399,7 +399,7 @@ function HeroBanner() {
  Invest in expertise, share in success
  </h1>
  <p className="text-[12px] sm:text-[13px] text-white/85">
- Mirror the strategies of top investors with copy trading.
+ Follow the strategies of top investors with copy trading.
  </p>
  </div>
 
