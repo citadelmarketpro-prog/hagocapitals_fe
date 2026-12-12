@@ -58,6 +58,7 @@ export default function Footer() {
     {
       label: t("groupContact"),
       links: [
+        { label: t("linkContactUs"), href: "/contact-us" },
         { label: "support@hagoscapital.com", href: "mailto:support@hagoscapital.com" },
       ],
     },

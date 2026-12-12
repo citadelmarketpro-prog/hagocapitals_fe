@@ -51,6 +51,11 @@ async function proxy(req: NextRequest, { path }: { path: string[] }) {
 
   if (cookieHeader) headers["Cookie"] = cookieHeader;
 
+  // nginx sets X-Real-IP from the real connection address (overwriting any
+  // client-supplied value); pass it on so per-visitor rate limits work.
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp) headers["X-Real-IP"] = realIp;
+
   let body: BodyInit | undefined;
   if (req.method !== "GET" && req.method !== "HEAD") {
     // Use arrayBuffer for multipart so binary data isn't corrupted

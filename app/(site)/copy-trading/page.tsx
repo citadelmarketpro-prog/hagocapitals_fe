@@ -66,8 +66,60 @@ function RiskBars({ level }: { level: number }) {
   );
 }
 
+/* ── Live Leaders from the backend (same public endpoint as the homepage) ── */
+type PublicTrader = {
+  id: number;
+  name: string;
+  desc: string;
+  avatar_url: string | null;
+  color: string;
+  initials: string;
+  profit: string;
+  roi: string;
+  copiers: number;
+  risk: string; // "Conservative" | "Swing trader" | "Aggressive"
+  market_category: string;
+  win_rate: number | null;
+};
+
+const BACKEND_ORIGIN = (process.env.BACKEND_ORIGIN ?? "http://localhost:8000").replace(/\/$/, "");
+
+async function getLeaders(): Promise<PublicTrader[]> {
+  try {
+    const res = await fetch(`${BACKEND_ORIGIN}/api/traders/public/`, { next: { revalidate: 300 } });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+const RISK_LEVEL: Record<string, number> = { Conservative: 2, "Swing trader": 4, Aggressive: 6 };
+const ACRONYMS: Record<string, string> = { etf: "ETFs", etfs: "ETFs", fx: "FX", cfd: "CFDs", cfds: "CFDs" };
+const titleCase = (s: string) =>
+  ACRONYMS[s.toLowerCase()] ?? s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+function Avatar({ trader, size }: { trader: PublicTrader; size: number }) {
+  return (
+    <span
+      className="relative shrink-0 rounded-full overflow-hidden flex items-center justify-center text-white font-bold"
+      style={{ width: size, height: size, background: trader.color, fontSize: size * 0.34 }}
+    >
+      {trader.avatar_url ? (
+        <Image src={trader.avatar_url} alt="" fill className="object-cover" sizes={`${size}px`} />
+      ) : (
+        trader.initials
+      )}
+    </span>
+  );
+}
+
 export default async function CopyTraderPage() {
   const t = await getTranslations("copyTraderPage");
+  const leaders = await getLeaders();
+  const top = leaders[0];
+  const fmt = new Intl.NumberFormat("en-US");
 
   const STEPS = [
     { Icon: Search, title: t("how1Title"), body: t("how1Body") },
@@ -75,12 +127,7 @@ export default async function CopyTraderPage() {
     { Icon: Zap, title: t("how3Title"), body: t("how3Body") },
   ];
 
-  const LEADERS = [
-    { img: "/images/traders/trader_marketmaven.jpg", name: "MarketMaven", style: t("leader1Style"), ret: "+31.4%", risk: 4, investors: "2,814" },
-    { img: "/images/traders/trader_cryptowulf.jpg", name: "CryptoWulf", style: t("leader2Style"), ret: "+48.9%", risk: 6, investors: "1,906" },
-    { img: "/images/traders/trader_lextrader.jpg", name: "LexTrader", style: t("leader3Style"), ret: "+18.2%", risk: 3, investors: "3,452" },
-    { img: "/images/traders/trader_ropmi.jpg", name: "Ropmi", style: t("leader4Style"), ret: "+22.7%", risk: 3, investors: "1,288" },
-  ];
+  const LEADERS = leaders.slice(0, 8);
 
   const FEATURES = [
     { Icon: Zap,         bg: "#eaf5f0", fg: "#06811d", title: t("feat1Title"), body: t("feat1Body") },
@@ -131,16 +178,16 @@ export default async function CopyTraderPage() {
               <Image src="/images/business-hero.jpg" alt={t("heroImageAlt")} fill className="object-cover" sizes="(min-width:1024px) 560px, 100vw" priority />
               <div className="absolute inset-0 bg-gradient-to-t from-[#001011]/30 via-transparent to-transparent" />
             </div>
-            {/* floating Leader card */}
-            <div className="hidden sm:flex absolute -left-6 top-10 items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-4 py-3 shadow-lg border border-[#e5e5e5]">
-              <span className="relative w-10 h-10 rounded-full overflow-hidden">
-                <Image src="/images/traders/trader_marketmaven.jpg" alt="" fill className="object-cover" sizes="40px" />
-              </span>
-              <span>
-                <span className="block text-[13px] font-semibold text-[#001011]">MarketMaven</span>
-                <span className="block text-[12px] font-bold text-[#06811d]">+31.4% <span className="font-normal text-[#777777]">{t("heroChip12m")}</span></span>
-              </span>
-            </div>
+            {/* floating Leader card — the current top Leader */}
+            {top && (
+              <div className="hidden sm:flex absolute -left-6 top-10 items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-4 py-3 shadow-lg border border-[#e5e5e5]">
+                <Avatar trader={top} size={40} />
+                <span>
+                  <span className="block text-[13px] font-semibold text-[#001011] max-w-[150px] truncate">{top.name}</span>
+                  <span className="block text-[12px] font-bold text-[#06811d]">{top.profit} <span className="font-normal text-[#777777]">{t("heroChipReturn")}</span></span>
+                </span>
+              </div>
+            )}
             <div className="hidden sm:flex absolute -right-4 top-1/2 items-center gap-3 rounded-2xl bg-white/95 backdrop-blur px-4 py-3 shadow-lg border border-[#e5e5e5]">
               <span className="w-9 h-9 rounded-xl bg-[#001011] text-white flex items-center justify-center"><Zap className="w-5 h-5" /></span>
               <span className="text-[13px] font-semibold text-[#001011]">{t("heroChip2")}</span>
@@ -194,25 +241,25 @@ export default async function CopyTraderPage() {
             <div className="relative aspect-[16/11] rounded-[24px] overflow-hidden">
               <Image src="/images/stock-work.jpg" alt={t("findImageAlt")} fill className="object-cover" sizes="(min-width:1024px) 540px, 100vw" />
             </div>
-            {/* mock Leader stats card */}
-            <div className="absolute right-0 -bottom-2 w-[250px] rounded-2xl bg-white border border-[#e5e5e5] p-4 shadow-[0_24px_50px_-24px_rgba(0,16,17,0.5)]">
-              <div className="flex items-center gap-3">
-                <span className="relative w-10 h-10 rounded-full overflow-hidden">
-                  <Image src="/images/traders/trader_lextrader.jpg" alt="" fill className="object-cover" sizes="40px" />
-                </span>
-                <div>
-                  <p className="text-[14px] font-bold text-[#001011]">LexTrader</p>
-                  <p className="text-[11px] text-[#777777]">{t("leader3Style")}</p>
+            {/* live stats card for the top Leader */}
+            {top && (
+              <div className="absolute right-0 -bottom-2 w-[250px] rounded-2xl bg-white border border-[#e5e5e5] p-4 shadow-[0_24px_50px_-24px_rgba(0,16,17,0.5)]">
+                <div className="flex items-center gap-3">
+                  <Avatar trader={top} size={40} />
+                  <div className="min-w-0">
+                    <p className="text-[14px] font-bold text-[#001011] truncate">{top.name}</p>
+                    <p className="text-[11px] text-[#777777] truncate">{titleCase(top.market_category || "")}</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-[#777777]">
+                  <div className="rounded-lg bg-[#f4f8f6] px-2.5 py-2">{t("statReturn")}<p className="text-[15px] font-bold text-[#06811d]">{top.profit}</p></div>
+                  <div className="rounded-lg bg-[#f4f8f6] px-2.5 py-2">{t("statWinRate")}<p className="text-[15px] font-bold text-[#001011]">{top.win_rate != null ? `${Math.round(top.win_rate)}%` : "—"}</p></div>
+                </div>
+                <div className="mt-3 flex items-center justify-between text-[11px] text-[#777777]">
+                  {t("statRisk")} <RiskBars level={RISK_LEVEL[top.risk] ?? 4} />
                 </div>
               </div>
-              <div className="mt-4 grid grid-cols-2 gap-2 text-[11px] text-[#777777]">
-                <div className="rounded-lg bg-[#f4f8f6] px-2.5 py-2">{t("statReturn")}<p className="text-[15px] font-bold text-[#06811d]">+18.2%</p></div>
-                <div className="rounded-lg bg-[#f4f8f6] px-2.5 py-2">{t("statDrawdown")}<p className="text-[15px] font-bold text-[#001011]">-6.1%</p></div>
-              </div>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-[#777777]">
-                {t("statRisk")} <RiskBars level={3} />
-              </div>
-            </div>
+            )}
           </SlideIn>
           <FadeUp>
             <Heading light={t("findTitleA")} bold={t("findTitleB")} />
@@ -250,7 +297,8 @@ export default async function CopyTraderPage() {
         </div>
       </section>
 
-      {/* ── 6. Popular Leaders ──────────────────────────────── */}
+      {/* ── 6. Popular Leaders (live from the backend) ─────── */}
+      {LEADERS.length > 0 && (
       <section className="w-full bg-[#eaf5f0] border-y border-[#cfe8dd]">
         <div className={`${WRAP} py-16 lg:py-24`}>
           <FadeUp className="text-center">
@@ -259,32 +307,33 @@ export default async function CopyTraderPage() {
           </FadeUp>
           <Stagger className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {LEADERS.map((l) => (
-              <StaggerItem key={l.name} className="h-full">
+              <StaggerItem key={l.id} className="h-full">
                 <div className="h-full rounded-[20px] bg-white border border-[#dfeee7] p-6 flex flex-col">
                   <div className="flex items-center gap-3">
-                    <span className="relative w-12 h-12 rounded-full overflow-hidden ring-2 ring-[#eaf5f0]">
-                      <Image src={l.img} alt="" fill className="object-cover" sizes="48px" />
-                    </span>
+                    <span className="rounded-full ring-2 ring-[#eaf5f0]"><Avatar trader={l} size={48} /></span>
                     <div className="min-w-0">
                       <p className="text-[16px] font-bold text-[#001011] truncate">{l.name}</p>
-                      <p className="text-[12px] text-[#777777] truncate">{l.style}</p>
+                      <p className="text-[12px] text-[#777777] truncate">{titleCase(l.market_category || "")}</p>
                     </div>
                   </div>
-                  <div className="mt-6 flex items-end justify-between">
-                    <div>
+                  <div className="mt-6 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
                       <p className="text-[11px] uppercase tracking-[0.12em] text-[#888888]">{t("statReturn")}</p>
-                      <p className="mt-1 text-[26px] font-bold text-[#06811d] tabular-nums flex items-center gap-1">
-                        <TrendingUp className="w-5 h-5" /> {l.ret}
+                      <p className={`mt-1 text-[24px] font-bold tabular-nums flex items-center gap-1 ${Number(l.roi) >= 0 ? "text-[#06811d]" : "text-[#d9534f]"}`}>
+                        <TrendingUp className="w-5 h-5 shrink-0" /> {l.profit}
                       </p>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <p className="text-[11px] uppercase tracking-[0.12em] text-[#888888]">{t("statRisk")}</p>
-                      <div className="mt-2"><RiskBars level={l.risk} /></div>
+                      <div className="mt-2 flex justify-end"><RiskBars level={RISK_LEVEL[l.risk] ?? 4} /></div>
                     </div>
                   </div>
-                  <p className="mt-5 text-[13px] text-[#555555] flex-1">
-                    <span className="font-semibold text-[#001011]">{l.investors}</span> {t("investorsLabel")}
-                  </p>
+                  <div className="mt-5 grid grid-cols-2 gap-2 text-[12px] text-[#666666] flex-1 content-start">
+                    <span><span className="font-semibold text-[#001011]">{fmt.format(l.copiers)}</span> {t("investorsLabel")}</span>
+                    {l.win_rate != null && (
+                      <span className="text-right"><span className="font-semibold text-[#001011]">{Math.round(l.win_rate)}%</span> {t("winRateLabel")}</span>
+                    )}
+                  </div>
                   <Link href="/sign-up" className="mt-5 inline-flex items-center justify-center gap-2 h-[42px] rounded-full border border-[#001011] text-[13px] font-bold text-[#001011] hover:bg-[#001011] hover:text-white transition-colors">
                     {t("leaderCta")} <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -295,6 +344,7 @@ export default async function CopyTraderPage() {
           <p className="mt-8 text-center text-[13px] text-[#777777]">{t("leadersDisclaimer")}</p>
         </div>
       </section>
+      )}
 
       {/* ── 7. Why CopyTrader (2×2 icon features) ──────────── */}
       <section className="w-full bg-white">
